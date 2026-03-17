@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="REL_CAIXA_SINTETICO" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="9056d849-2f9f-4f3b-9673-3ccdce10bb5b">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="rel" class="java.lang.String"/>
+	<parameter name="empresa" class="java.lang.String"/>
+	<parameter name="url_logo" class="java.lang.Object"/>
+	<parameter name="empresas" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[]]>
+	</queryString>
+	<title>
+		<band height="168" splitType="Stretch">
+			<image>
+				<reportElement uuid="c7a7c62c-9ce5-47d6-b37a-8c1fb66dc3b4" x="0" y="0" width="114" height="70"/>
+				<imageExpression><![CDATA[$P{url_logo}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="ac6a8695-1ae9-413f-82c7-66fd724dca7d" x="114" y="0" width="318" height="42"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="17" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{empresa}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="dc56946c-76bc-4772-801f-0c004f244f51" x="114" y="42" width="318" height="28"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="13" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FLUXO DE CAIXA]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="8148d6c9-8260-4847-83ff-bbf652f428f4" x="0" y="71" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<textField isStretchWithOverflow="true" evaluationTime="Auto">
+				<reportElement uuid="30471e43-a3ea-4231-b46a-60b4c92c12db" x="0" y="72" width="555" height="96" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font fontName="Monospaced" size="10" isBold="true" pdfFontName="Courier" isPdfEmbedded="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{rel}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="432" y="0" width="32" height="8"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EMPRESA:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="464" y="0" width="91" height="8"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{empresas}.equals("%%") ? "TODAS" : $P{empresas}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="18" splitType="Stretch">
+			<line>
+				<reportElement uuid="689d48a2-5149-4dc1-bcfa-443d4ded6340" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+		</band>
+	</columnHeader>
+</jasperReport>

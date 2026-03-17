@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PEDIDO_VENDA_COMPROVANTE" language="groovy" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="6dc4742d-1489-40b4-9db5-345708459075">
+	<property name="ireport.zoom" value="1.5026296018031648"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="empresa" class="java.lang.String"/>
+	<parameter name="id_venda" class="java.lang.String"/>
+	<parameter name="url_logo" class="java.lang.Object" isForPrompting="false"/>
+	<parameter name="url_sub" class="java.lang.String"/>
+	<parameter name="sistema" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\LC sistemas - Softhouse\\rel\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT NOW()]]>
+	</queryString>
+	<field name="NOW()" class="java.sql.Timestamp"/>
+	<detail>
+		<band height="40" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="e235cd21-1e92-4b2b-a927-053e0c52b810" x="0" y="0" width="595" height="40"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sistema">
+					<subreportParameterExpression><![CDATA[$P{sistema}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="empresa">
+					<subreportParameterExpression><![CDATA[$P{empresa}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="id_venda">
+					<subreportParameterExpression><![CDATA[$P{id_venda}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="url_logo">
+					<subreportParameterExpression><![CDATA[$P{url_logo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="url_sub">
+					<subreportParameterExpression><![CDATA[$P{url_sub}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "PEDIDO_VENDA_COMPROVANTE_SUB.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="54">
+			<subreport>
+				<reportElement uuid="e235cd21-1e92-4b2b-a927-053e0c52b810" x="0" y="0" width="595" height="54"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sistema">
+					<subreportParameterExpression><![CDATA[$P{sistema}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="empresa">
+					<subreportParameterExpression><![CDATA[$P{empresa}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="id_venda">
+					<subreportParameterExpression><![CDATA[$P{id_venda}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="url_logo">
+					<subreportParameterExpression><![CDATA[$P{url_logo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="url_sub">
+					<subreportParameterExpression><![CDATA[$P{url_sub}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "PEDIDO_VENDA_COMPROVANTE_SUB.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

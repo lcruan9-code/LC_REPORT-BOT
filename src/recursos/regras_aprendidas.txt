@@ -1,0 +1,1 @@
+Para a tabela 'estoquesaldo', a coluna física é 'quantidade'. Sempre use SELECT p.id, p.nome, es.quantidade FROM produto p INNER JOIN estoquesaldo es ON p.id = es.id_produto WHERE es.quantidade < 50. NUNCA use a palavra 'saldo' no SQL desta tabela.

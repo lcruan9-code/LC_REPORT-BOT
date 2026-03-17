@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="REL_ESTOQUE_INVENTARIO_P7" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a0c7738c-064f-4230-93bb-1b268b942e3f">
+	<property name="ireport.zoom" value="1.8660295208389357"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\arquivos\\Relatórios\\REL_ESTOQUE_INVENTARIO_ANUAL\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dt_final" class="java.lang.String"/>
+	<parameter name="url_logo" class="java.lang.Object"/>
+	<parameter name="sistema" class="java.lang.String"/>
+	<parameter name="url_sub" class="java.lang.String"/>
+	<parameter name="empresas" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="empresa" class="java.lang.String"/>
+	<parameter name="folha" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[2]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[
+
+select
+em.*,
+cs.codigotributario
+
+from produto p
+inner join grupotributacao g on g.id = p.id_grupotributacao
+inner join tabtempinventarioestoque ie on p.id = ie.id_produto
+inner join cst cs on g.id_cst = cs.id
+inner join empresa em on em.id = ie.id
+
+where ie.id_empresa like $P{empresas}
+and (ie.entrada - ie.saida) > 0
+and p.ativo = '1'
+
+group by cs.id]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="id_estados" class="java.lang.Integer"/>
+	<field name="id_cidades" class="java.lang.Integer"/>
+	<field name="id_localestoquevenda" class="java.lang.Integer"/>
+	<field name="id_grupoempresa" class="java.lang.Integer"/>
+	<field name="cnpj" class="java.lang.String"/>
+	<field name="ie" class="java.lang.String"/>
+	<field name="im" class="java.lang.String"/>
+	<field name="fantasia" class="java.lang.String"/>
+	<field name="razao_social" class="java.lang.String"/>
+	<field name="endereco" class="java.lang.String"/>
+	<field name="numero" class="java.lang.String"/>
+	<field name="bairro" class="java.lang.String"/>
+	<field name="cep" class="java.lang.String"/>
+	<field name="telefone" class="java.lang.String"/>
+	<field name="email" class="java.lang.String"/>
+	<field name="juros_diario" class="java.lang.Double"/>
+	<field name="multa" class="java.lang.Double"/>
+	<field name="crt" class="java.lang.String"/>
+	<field name="regime_tributario" class="java.lang.String"/>
+	<field name="pode_rtc" class="java.lang.String"/>
+	<field name="cnae" class="java.lang.String"/>
+	<field name="cnae_secundario" class="java.lang.String"/>
+	<field name="tipo_empresa" class="java.lang.String"/>
+	<field name="datahora_alteracao" class="java.sql.Timestamp"/>
+	<field name="codigo_revenda" class="java.lang.String"/>
+	<field name="logo" class="java.lang.Object"/>
+	<field name="ativo" class="java.lang.String"/>
+	<field name="codigotributario" class="java.lang.String"/>
+	<variable name="total" class="java.lang.Double" resetType="None" calculation="Sum"/>
+	<variable name="estoque" class="java.lang.Double" resetType="None" calculation="Sum"/>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="53">
+			<textField>
+				<reportElement uuid="6f330d28-cded-4d81-a477-09917a6d1323" x="104" y="25" width="302" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{empresa}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="b15403d9-497f-4425-a9a9-90f18f4de54d" x="482" y="25" width="73" height="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
+					<font fontName="Monospaced" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.SimpleDateFormat("dd/MM/yyyy").format(new java.text.SimpleDateFormat("yyyy-MM-dd").parse($P{dt_final}))]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="406" y="25" width="76" height="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ESTOQUE EM:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0a7606d5-2ca2-40f7-a829-c23ff68a7913" x="0" y="0" width="312" height="25"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="18" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LIVRO REGISTRO DE INVENTÁRIO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0a7ed05f-60ab-4ed0-a3e8-9f42535bc578" x="0" y="25" width="104" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ESTABELECIMENTO:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2c1a17db-3fd7-4f94-874f-77461fd9289a" x="0" y="39" width="32" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CNPJ:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="55f4793a-6246-43d4-ab8c-86cde7e7a522" x="32" y="39" width="116" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cnpj}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="402" y="39" width="56" height="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LIVRO Nº:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="487" y="39" width="39" height="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FOLHA:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="55f4793a-6246-43d4-ab8c-86cde7e7a522" x="526" y="39" width="29" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER} +$P{folha} - 1]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="2c1a17db-3fd7-4f94-874f-77461fd9289a" x="148" y="39" width="89" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" isBold="true"/>
+				</textElement>
+				<text><![CDATA[INC. ESTADUAL:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="55f4793a-6246-43d4-ab8c-86cde7e7a522" x="237" y="39" width="116" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ie}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+		<band height="11">
+			<subreport>
+				<reportElement uuid="fe9eae69-c456-40dd-9db2-130ebf311b54" x="0" y="0" width="555" height="11"/>
+				<subreportParameter name="empresas">
+					<subreportParameterExpression><![CDATA[$P{empresas}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="dt_final">
+					<subreportParameterExpression><![CDATA[$P{dt_final}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="empresa">
+					<subreportParameterExpression><![CDATA[$P{empresa}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<returnValue subreportVariable="total_geral" toVariable="total" calculation="Sum"/>
+				<returnValue subreportVariable="estoque_geral" toVariable="estoque" calculation="Sum"/>
+				<subreportExpression><![CDATA[$P{url_sub} + "REL_ESTOQUE_INVENTARIO_P7_DET.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<summary>
+		<band height="32" splitType="Stretch">
+			<line>
+				<reportElement uuid="53b74b88-1305-4d6a-958f-4beef8873ec3" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<textField evaluationTime="Report" pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="cadcddd1-1e2c-49c0-bf40-9c51e1b4aed8" x="455" y="11" width="100" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{total}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" pattern="###0.000" isBlankWhenNull="true">
+				<reportElement uuid="cadcddd1-1e2c-49c0-bf40-9c51e1b4aed8" x="455" y="1" width="100" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{estoque}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="1e2791bd-9ad5-4f42-ad60-424fab115bab" x="372" y="1" width="83" height="10"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL QTDE ESTOQUE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1e2791bd-9ad5-4f42-ad60-424fab115bab" x="372" y="11" width="83" height="10"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL DE CUSTO:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f0af428d-ce50-4f5a-a68c-51d824ae4836" x="0" y="22" width="555" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<text><![CDATA[Modelo P7 - Base Legal: Art. 76 do Convênio SINIEF s/nº de 12/12/1970.]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="53b74b88-1305-4d6a-958f-4beef8873ec3" x="0" y="21" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+		</band>
+	</summary>
+</jasperReport>

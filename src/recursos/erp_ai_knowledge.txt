@@ -1,0 +1,1204 @@
+=== BASE DE CONHECIMENTO EXTRAÍDA DOS RELATÓRIOS JASPER ===
+
+Relatório: BALCAO_CUPOM_A4.jrxml
+SQL Utilizado:
+select
+e.fantasia,
+e.cnpj,
+e.ie,
+e.endereco,
+e.numero,
+e.bairro,
+cid_e.nome cid_emp,
+est_e.uf est_emp,
+e.telefone,
+
+b.id_empresa,
+b.id id_balcao,
+b.data_hora,
+b.datahora_alteracao,
+concat(v.id,'-',v.login) vendedor,
+consumidor_nome,
+consumidor_endereco,
+consumidor_numero,
+consumidor_complemento,
+consumidor_bairro,
+consumidor_obs,
+
+
+c.nome cliente,
+c.endereco end_cli,
+c.cpf_cnpj,
+c.rg,
+c.referencia,
+c.bairro bairro_cli,
+c.cep cep_cli,
+c.telefone fon_cli,
+cid_c.nome cid_c,
+est_c.uf est_cli,
+c.tel_comercial,
+c.fax,
+
+p.referencia as prod_referencia,
+p.nome produto,
+bd.id_produto,
+f.nome fabricante,
+bd.preco,
+bd.quantidade,
+bd.total,
+bd.desconto,
+bd.valor_desconto,
+bd.acrescimo,
+bd.valor_acrescimo,
+bd.sub_total,
+u.descricao und,
+
+b.total b_total,
+b.valor_desconto b_valor_desconto,
+b.sub_total b_sub_total,
+b.obs,
+cfg.balcao_comp_obs
+
+from balcao b
+
+inner join balcaodet bd on b.id = bd.id_balcao
+inner join empresa e on b.id_empresa = e.id
+inner join cliente c on b.id_cliente = c.id
+inner join produto p on bd.id_produto = p.id
+inner join cidades cid_e on cid_e.id = e.id_cidades
+inner join cidades cid_c on cid_c.id = c.id_cidade
+inner join estados est_e on est_e.id = e.id_estados
+inner join estados est_c on est_c.id = c.id_estado
+inner join usuario v on b.id_usuario = v.id
+inner join unidade u on u.id = p.id_unidade
+inner join fabricante f on p.id_fabricante = f.id
+inner join config cfg on e.id = cfg.id_empresa
+
+where b.id = $P{id_balcao}
+--------------------------------------------------
+Relatório: CARNE_COMPLETO_MODELO_3_SUB.jrxml
+SQL Utilizado:
+select
+dt.id id_venda,
+p.id id_produto,
+p.nome,
+dt.preco,
+dt.quantidade estoque,
+dt.total
+from venda v
+inner join vendadet dt on dt.id_venda = v.id
+inner join produto p   on p.id = dt.id_produto
+
+
+
+where v.id = $P{id_venda}
+group by dt.id
+--------------------------------------------------
+Relatório: CONFERENCIA_ESTOQUE.jrxml
+SQL Utilizado:
+select
+
+p.id,
+p.codigo_barras,
+p.referencia,
+p.descricao,
+p.nome,
+es.saldo estoque,
+es.id_empresa,
+preco_venda,
+preco_custo,
+f.nome fabricante,
+c.nome as categoria,
+sc.nome as subcategoria,
+p.local as local,
+p.codigo
+
+from produto p
+
+inner join fabricante f on  p.id_fabricante  = f.id
+inner join categoria c on p.id_categoria = c.id
+inner join subcategoria sc on p.id_subcategoria = sc.id
+left join (select s.id_empresa,s.id_produto,sum(s.quantidade) saldo, s.id_localestoque from estoquesaldo s where s.id_empresa like $P{empresas} and s.id_localestoque like $P{id_localestoque} group by s.id_produto ) es on es.id_produto = p.id
+
+
+where p.ativo = '1'
+and p.id_categoria like $P{id_categoria}
+and p.id_subcategoria like $P{id_subcategoria}
+and p.id_fabricante like $P{id_fabricante}
+and (es.id_localestoque = $P{id_localestoque} OR $P{id_localestoque} IS NULL OR $P{id_localestoque} = '%%')
+and p.local like $P{local}
+and if(es.saldo is null,0,es.saldo) $P!{emestoque}
+
+order by p.nome, es.id_empresa
+--------------------------------------------------
+Relatório: C_RECEBER_RECIBO_AGRUPADO.jrxml
+SQL Utilizado:
+select
+e.fantasia as empresa,
+e.razao_social,
+e.endereco,
+e.bairro,
+e.numero,
+e.cnpj,
+e.telefone,
+e.multa,
+e.juros_diario,
+ci.nome as cidade,
+r.id as id_receber,
+r.lancamento,
+r.vencimento,
+r.data_rec,
+r.valor_original,
+r.juros_rec,
+r.multa_rec,
+r.valor_rec,
+r.tipo,
+r.documento,
+r.parcela,
+r.status,
+c.nome as cliente,
+c.cpf_cnpj,
+if(r.status = 'CA',(select datediff(r.vencimento,curdate())), '' ) as dias
+
+from receber r
+
+inner join empresa e on r.id_empresa = e.id
+inner join cidades ci on e.id_cidades = ci.id
+inner join cliente c on r.id_cliente = c.id
+
+where r.id in ($P!{id_receber})
+order by field(r.id,$P!{id_receber})
+--------------------------------------------------
+Relatório: ETIQUETA_A4_97X28_2_COLUNAS.jrxml
+SQL Utilizado:
+select
+* from tabtempetiqueta
+--------------------------------------------------
+Relatório: LISTAGEM_PRODUTOS_VENDIDOS.jrxml
+SQL Utilizado:
+SELECT
+p.id,
+p.codigo_barras,
+p.referencia,
+p.nome,
+vd.quantidade,
+vd.preco,
+vd.valor_desconto,
+vd.valor_acrescimo,
+vd.desc_forma,
+vd.desconto,
+vd.sub_total,
+vd.total,
+u.login as vendedor,
+c.nome as cliente,
+cat.nome as categoria,
+scat.nome AS subcategoria,
+fab.nome as fabricante,
+v.id_empresa,
+v.data_hora,
+v.id_caixa,
+vd.preco_custo,
+cit.nome as cidade,
+est.nome as estado
+
+FROM vendadet vd
+
+inner join produto p on vd.id_produto = p.id
+inner join venda v on v.id = vd.id_venda
+inner join usuario u on v.id_usuario = u.id
+inner join cliente c on v.id_cliente = c.id
+inner join categoria cat on p.id_categoria = cat.id
+inner join subcategoria scat on p.id_subcategoria = scat.id
+inner join fabricante fab on p.id_fabricante = fab.id
+inner join cidades cit on cit.id = c.id_cidade
+inner join estados est on est.id = c.id_estado
+
+where v.id_empresa like $P{empresas}
+and vd.status = 'OK'
+and p.tipo_produto = 'PRODUTO'
+and v.data_hora between $P{dt_inicio} and $P{dt_final}
+and vd.id_produto like $P{id_produto}
+and v.id_usuario like $P{vendedor}
+and v.id_caixa like $P{caixa}
+and v.id_cliente like $P{cliente}
+and p.id_categoria like $P{categoria}
+and p.id_subcategoria like $P{subcategoria}
+and p.id_fabricante like $P{fabricante}
+and v.status in ($P!{tipo})
+
+order by cit.nome, v.id, v.id_empresa
+--------------------------------------------------
+Relatório: LISTAGEM_PRODUTOS_VENDIDOS_SINTETICO.jrxml
+SQL Utilizado:
+select
+p.id,
+p.codigo_barras,
+p.referencia,
+p.nome,
+v.id_empresa,
+v.id_caixa,
+u.login as vendedor,
+cat.nome as categoria,
+scat.nome as subcategoria,
+cli.nome as cliente,
+fab.nome as fabricante,
+sum(vd.quantidade) quantidade,
+vd.preco preco,
+avg(vd.preco_custo) p_custo,
+sum(vd.valor_desconto) valor_desconto,
+sum(vd.valor_acrescimo) valor_acrescimo,
+sum(vd.total) total,
+sum(vd.sub_total) sub_total,
+sum(vd.preco_custo * vd.quantidade) preco_custo,
+
+saldo,
+p.estoque_minimo, p.estoque_max
+
+from vendadet vd
+
+inner join produto p on vd.id_produto = p.id
+inner join venda v on v.id = vd.id_venda
+inner join usuario u on v.id_usuario = u.id
+inner join cliente cli on v.id_cliente = cli.id
+inner join categoria cat on p.id_categoria = cat.id
+inner join subcategoria scat on p.id_subcategoria = scat.id
+inner join fabricante fab on p.id_fabricante = fab.id
+left join (select s.id_empresa,s.id_produto,sum(s.quantidade) saldo, s.id_localestoque from estoquesaldo s where s.id_empresa like $P{empresas} and s.id_localestoque like '1' group by s.id_produto ) es on es.id_produto = p.id
+
+where v.id_empresa like $P{empresas}
+and vd.status = 'OK'
+
+and v.data_hora between $P{dt_inicio} and $P{dt_final}
+and vd.id_produto like $P{id_produto}
+and v.id_cliente like $P{cliente}
+and v.id_usuario like $P{vendedor}
+and v.id_caixa like $P{caixa}
+and p.id_categoria like $P{categoria}
+and p.id_subcategoria like $P{subcategoria}
+and p.id like $P{id_produto}
+and p.id_fabricante like $P{fabricante}
+and v.status in ($P!{tipo})
+
+group by p.id, vd.preco, v.id_empresa
+order by p.nome
+--------------------------------------------------
+Relatório: LISTAGEM_SAIDADET_ANALITICO.jrxml
+SQL Utilizado:
+select
+p.nome produto,
+u.descricao un,
+sd.id,
+sd.preco_custo,
+sd.preco_venda,
+sd.quantidade,
+sd.total_venda,
+sd.total_custo,
+sd.id_produto
+
+from saidadet sd
+
+inner join produto p on sd.id_produto = p.id
+inner join unidade u on p.id_unidade = u.id
+
+where sd.id_saida = $P{id_saida}
+--------------------------------------------------
+Relatório: LISTAGEM_VENDA_ANALITICO.jrxml
+SQL Utilizado:
+select
+usu.login usuario,
+s.id_empresa,
+s.id_clifor,
+s.id_naturezaoperacao,
+s.tipo,
+s.tipo_descricao,
+s.nome_clifor,
+s.status,
+s.id as id_saida,
+s.data_hora,
+s.obs,
+s.total_custo,
+s.total_venda
+
+from saida s
+
+inner join usuario usu on s.id_usuario = usu.id
+
+where s.id_empresa like $P{empresas}
+and date(s.data_hora) between $P{di} and $P{df}
+and id_clifor like $P{id_clifor}
+and s.id_naturezaoperacao like $P{natureza}
+and s.status like $P{status}
+--------------------------------------------------
+Relatório: OS_COMPROVANTE.jrxml
+SQL Utilizado:
+select
+e.fantasia as fantasia_empresa,
+e.razao_social as razao_empresa,
+e.cnpj as cnpj_empresa,
+e.ie as ie_empresa,
+e.endereco as end_empresa,
+e.numero as n_empresa,
+e.bairro as bairro_empresa,
+e.telefone as tel_empresa,
+e.cep as cep_empresa,
+cid.nome as cidade_empresa,
+est.uf as uf_empresa,
+o.id_empresa,
+o.id as id_os,
+o.data_hora as abertura,
+o.datahora_previsao as previsao,
+o.datahora_termino as termino,
+o.datahora_entrega as entrega,
+o.situacao,
+o.prioridade,
+o.atendimento,
+o.obs as observacao,
+o.defeito,
+o.diagnostico,
+o.total_prod,
+o.total_serv,
+o.desc_prod,
+o.acre_prod,
+o.desc_serv,
+o.acre_serv,
+o.subtotal_prod,
+o.subtotal_serv,
+o.total_geral,
+cli.id as id_cliente,
+cli.cpf_cnpj,
+cli.nome as cliente,
+cli.razao_social as razao_cliente,
+cli.endereco as end_cliente,
+cli.bairro as bairro_cliente,
+cli.numero as num_cliente,
+cli.cep as cep_cliente,
+cli.referencia as ref_cliente,
+cli.telefone as tel_cliente,
+cli.tel_comercial as tel_comer_cliente,
+cli.apelido_adi as apelido_cliente,
+ci.nome as cidade_cliente,
+es.uf as uf_cliente,
+aten.login atendente
+
+from os o
+
+inner join cliente cli on o.id_cliente = cli.id
+inner join empresa e on o.id_empresa = e.id
+inner join cidades cid on e.id_cidades = cid.id
+inner join estados est on e.id_estados = est.id
+inner join cidades ci on cli.id_cidade = ci.id
+inner join estados es on cli.id_estado = es.id
+inner join usuario aten on o.id_usuario = aten.id
+
+where o.id = $P{id_os}
+--------------------------------------------------
+Relatório: OS_COMPROVANTE_OBJETO.jrxml
+SQL Utilizado:
+select
+
+ob.campo1,
+ob.campo2,
+ob.campo3,
+ob.campo4,
+ob.campo5,
+ob.campo6,
+ob.campo7,
+ob.campo8,
+ob.campo9,
+ob.campo10
+
+from osobjeto ob
+
+inner join os o on ob.id_os = o.id
+
+where o.id = $P{os}
+--------------------------------------------------
+Relatório: OS_RECIBO.jrxml
+SQL Utilizado:
+select
+e.fantasia as fantasia_empresa,
+e.razao_social as razao_empresa,
+e.cnpj as cnpj_empresa,
+e.ie as ie_empresa,
+e.endereco as end_empresa,
+e.numero as n_empresa,
+e.bairro as bairro_empresa,
+e.telefone as tel_empresa,
+e.cep as cep_empresa,
+cid.nome as cidade_empresa,
+est.uf as uf_empresa,
+o.id_usuario,
+o.id_empresa,
+o.id as os,
+o.data_hora as abertura,
+o.datahora_previsao as previsao,
+o.datahora_termino as termino,
+o.datahora_entrega as entrega,
+o.situacao,
+o.prioridade,
+o.atendimento,
+o.obs as observacao,
+o.defeito,
+o.diagnostico,
+o.total_prod,
+o.total_serv,
+o.desc_prod,
+o.desc_serv,
+o.subtotal_prod,
+o.subtotal_serv,
+o.total_geral,
+cli.id as id_cliente,
+cli.cpf_cnpj,
+cli.nome as cliente,
+cli.razao_social as razao_cliente,
+cli.endereco as end_cliente,
+cli.bairro as bairro_cliente,
+cli.numero as num_cliente,
+cli.cep as cep_cliente,
+cli.referencia as ref_cliente,
+cli.telefone as tel_cliente,
+cli.tel_comercial as tel_comer_cliente,
+cli.apelido_adi as apelido_cliente,
+ci.nome as cidade_cliente,
+es.uf as uf_cliente,
+usu.login,
+oso.campo1,
+oso.campo2,
+oso.campo3,
+oso.campo4,
+oso.campo5,
+oso.campo6,
+oso.campo7,
+oso.campo8,
+oso.campo9,
+oso.campo10
+
+from os o
+
+inner join cliente cli on o.id_cliente = cli.id
+inner join empresa e on o.id_empresa = e.id
+inner join cidades cid on e.id_cidades = cid.id
+inner join estados est on e.id_estados = est.id
+inner join cidades ci on cli.id_cidade = ci.id
+inner join estados es on cli.id_estado = es.id
+inner join usuario usu on o.id_usuario = usu.id
+inner join osobjeto oso on o.id = oso.id_os
+
+
+
+where o.id = $P{id_os}
+--------------------------------------------------
+Relatório: PEDIDO_VENDA_COMPROVANTE.jrxml
+SQL Utilizado:
+SELECT NOW()
+--------------------------------------------------
+Relatório: PEDIDO_VENDA_COMPROVANTE_SUB.jrxml
+SQL Utilizado:
+select
+
+pv.id,
+pv.id_empresa,
+id_venda,
+pv.status,
+pv.data_hora,
+pv.status,
+pv.observacao,
+pv.id_balcao,
+
+c.id cod_cli,
+c.nome as cliente,
+c.endereco,
+c.bairro,
+c.telefone,
+c.tel_comercial,
+c.fax,
+c.cep,
+c.numero,
+c.rg,
+c.cpf_cnpj,
+c.referencia,
+vd.desconto,
+vd.desc_forma,
+vd.valor_desconto,
+vd.acrescimo,
+vd.acre_forma,
+vd.valor_acrescimo,
+vd.total,
+vd.sub_total,
+cid.nome as cidade,
+est.uf as estado,
+u.descricao as unidade,
+us.login as vendedor,
+usu.login as operador,
+vd.id_produto,
+vd.preco,
+vd.quantidade,
+p.nome prod,
+e.fantasia emp_fantasia,
+e.cnpj emp_cnpj,
+e.endereco emp_endereco,
+e.numero emp_numero,
+e.bairro emp_bairro,
+e.telefone emp_telefone,
+e.im emp_im,
+e.ie emp_ie,
+e.cep emp_cep,
+ci.nome as emp_cidade
+
+from pedidovenda pv
+
+inner join cliente c on pv.id_cliente = c.id
+inner join pedidovendadet vd on pv.id = vd.id_pedidovenda
+inner join produto p on vd.id_produto = p.id
+inner join empresa e on e.id = pv.id_empresa
+inner join cidades ci on e.id_cidades = ci.id
+inner join cidades cid on c.id_cidade = cid.id
+inner join estados est on c.id_estado = est.id
+inner join unidade u on p.id_unidade = u.id
+inner join usuario us on pv.id_usuario = us.id
+inner join usuario usu on pv.id_operador = usu.id
+
+where pv.id = $P{id_venda};
+--------------------------------------------------
+Relatório: PEDIDO_VENDA_PAGAMENTO.jrxml
+SQL Utilizado:
+select
+r.id_pedidovenda,
+r.parcela,
+r.data_vencimento,
+r.valor,
+r.data_recebimento,
+p.nome
+
+
+
+from pedidovendarec r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_pedidovenda = $P{id_venda}
+
+order by r.data_vencimento;
+--------------------------------------------------
+Relatório: REL_CAIXA_FLUXO_PDV_SINTETICO_A4.jrxml
+SQL Utilizado:
+select
+r.tipo,
+p.nome as pagamento,
+sum(r.valor) as valor,
+count(*)
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+and tipo in ('AC','VN','VF','FV','SU')
+and p.id <> '4'
+group by r.tipo, p.id;
+--------------------------------------------------
+Relatório: REL_CAIXA_FLUXO_PDV_SINTETICO_BOBINA.jrxml
+SQL Utilizado:
+select
+r.tipo,
+p.nome as pagamento,
+sum(r.valor) as valor,
+count(*)
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+and tipo in ('AC','VN','VF','FV','SU')
+and p.id <> '4'
+and r.id_empresa = $P{id_empresa}
+group by r.tipo, p.id;
+--------------------------------------------------
+Relatório: REL_ESTOQUE_CONFERENCIA_ESTOQUE_BOBINA.jrxml
+SQL Utilizado:
+select
+p.id,
+p.codigo_barras,
+p.referencia,
+p.descricao,
+p.nome,
+es.saldo as estoque,
+preco_venda,
+f.nome fabricante,
+p.codigo,
+p.local
+
+from produto p
+
+inner join fabricante f on  p.id_fabricante  = f.id
+inner join categoria c on p.id_categoria = c.id
+inner join subcategoria sc on p.id_subcategoria = sc.id
+left join (select s.id_empresa,s.id_produto,sum(s.quantidade) saldo, s.id_localestoque from estoquesaldo s where s.id_empresa like $P{empresas} and s.id_localestoque like $P{id_localestoque} group by s.id_produto) es on es.id_produto = p.id
+
+where p.ativo = '1'
+and p.id_categoria like $P{id_categoria}
+and p.id_subcategoria like $P{id_subcategoria}
+and p.id_fabricante like $P{id_fabricante}
+and (es.id_localestoque = $P{id_localestoque} or $P{id_localestoque} is null or $P{id_localestoque} = '%%')
+and p.local like $P{local}
+and if(es.saldo is null,0,es.saldo) $P!{emestoque}
+
+order by p.nome, es.id_empresa
+--------------------------------------------------
+Relatório: REL_ESTOQUE_INVENTARIO_P7.jrxml
+SQL Utilizado:
+select
+em.*,
+cs.codigotributario
+
+from produto p
+inner join grupotributacao g on g.id = p.id_grupotributacao
+inner join tabtempinventarioestoque ie on p.id = ie.id_produto
+inner join cst cs on g.id_cst = cs.id
+inner join empresa em on em.id = ie.id
+
+where ie.id_empresa like $P{empresas}
+and (ie.entrada - ie.saida) > 0
+and p.ativo = '1'
+
+group by cs.id
+--------------------------------------------------
+Relatório: REL_ESTOQUE_INVENTARIO_P7_DET.jrxml
+SQL Utilizado:
+SELECT
+    p.id AS interno,
+    p.codigo,
+    p.codigo_barras,
+    p.nome,
+    n.codigo AS ncm,
+    ce.cest,
+    cs.codigotributario AS cst,
+    cf.codigocfop AS cfop,
+    cat.nome AS categoria,
+    fab.nome AS fabricante,
+    p.preco_custo,
+    p.preco_venda,
+    u.descricao AS unidade,
+    COALESCE(te.total_entrada, 0) AS entrada,
+    COALESCE(te.total_saida, 0) AS saida
+
+FROM produto p
+INNER JOIN grupotributacao g ON g.id = p.id_grupotributacao
+INNER JOIN ncm n           ON g.id_ncm = n.id
+INNER JOIN cst cs          ON g.id_cst = cs.id
+INNER JOIN cest ce         ON g.id_cest = ce.id
+INNER JOIN cfop cf         ON g.id_cfop = cf.id
+INNER JOIN categoria cat   ON p.id_categoria = cat.id
+INNER JOIN fabricante fab  ON p.id_fabricante = fab.id
+INNER JOIN unidade u       ON u.id = p.id_unidade
+LEFT JOIN (
+    SELECT
+        id_produto,
+        SUM(entrada) AS total_entrada,
+        SUM(saida) AS total_saida
+    FROM tabtempinventarioestoque
+    WHERE id_empresa LIKE $P{empresas}
+    GROUP BY id_produto
+) AS te ON p.id = te.id_produto
+
+WHERE p.ativo = '1'
+
+
+AND (COALESCE(te.total_entrada, 0) - COALESCE(te.total_saida, 0)) >= 0
+
+ORDER BY p.nome;
+--------------------------------------------------
+Relatório: REL_ESTOQUE_PATRIMONIO.jrxml
+SQL Utilizado:
+select
+fa.nome as fabricante,
+fo.nome as fornecedor,
+c.nome as categoria,
+es.id_empresa,
+p.id,
+p.nome as produto,
+sum(es.quantidade) as estoque,
+p.preco_venda,
+p.Preco_custo,
+p.margem_lucro,
+p.trib_icmsaliqsaida,
+p.trib_pissaida,
+p.trib_cofinssaida,
+cf.codigocfop,
+nc.codigo as ncm,
+cs.codigotributario as cst
+
+from produto p
+
+inner join fabricante fa on p.id_fabricante = fa.id
+inner join fornecedor fo on p.id_fornecedor = fo.id
+inner join categoria c on p.id_categoria = c.id
+inner join tabtempestoquesaldo es on p.id = es.id_produto
+inner join cfop cf on cf.id = p.id_cfop
+inner join ncm nc on nc.id = p.id_ncm
+inner join cst cs on p.id_cst = cs.id
+
+where p.ativo = '1'
+and es.id_empresa like $P{empresas}
+and p.id_fabricante like $P{fabricante}
+and p.id_fornecedor like $P{fornecedor}
+and p.id_categoria like $P{categoria}
+
+group by es.id_produto
+$P!{emestoque}
+
+order by p.nome, es.id_empresa
+--------------------------------------------------
+Relatório: REL_ESTOQUE_PRODUTOS_BALANCA.jrxml
+SQL Utilizado:
+SELECT
+es.id_empresa,
+f.nome as fabricante,
+c.nome as categoria,
+p.id as codigo_interno,
+p.codigo,
+p.codigo_barras,
+p.nome as produto,
+p.id_fabricante,
+p.id_categoria,
+p.preco_venda,
+p.preco_venda2,
+p.preco_venda3,
+p.preco_venda4,
+sum(es.quantidade) as estoque,
+p.pode_fracionado
+
+from produto p
+
+inner join fabricante f on p.id_fabricante = f.id
+inner join categoria c on p.id_categoria = c.id
+left join estoquesaldo es on p.id = es.id_produto
+
+where p.id_empresa like $P{empresas}
+and p.pode_balanca = 'S'
+and p.id_categoria like $P{categoria}
+and p.ativo like $P{status}
+
+group by p.id, p.id_empresa
+
+order by p.nome asc, es.id_empresa
+--------------------------------------------------
+Relatório: REL_FINACEIRO_CONTAS_VENCER_VENCIDAS.jrxml
+SQL Utilizado:
+select
+if(r.status = 'CR',(select datediff(r.vencimento,r.data_rec)) ,(select datediff(r.vencimento,curdate())) ) as dias,
+r.id_cliente,
+c.cpf_cnpj,
+c.nome,
+c.endereco,
+c.numero,
+c.bairro,
+cid.nome cid,
+c.telefone,
+c.referencia,
+e.multa,
+e.juros_diario,
+u.login as vendedor
+
+from receber r
+
+inner join cliente c on r.id_cliente = c.id
+inner join cidades cid on c.id_cidade = cid.id
+inner join empresa e on r.id_empresa = e.id
+inner join usuario u on r.id_usuario = u.id
+
+where r.id_empresa like $P{empresas}
+and r.tipo in('FV','FD')
+and r.lancamento between $P{dt_inicial} and $P{dt_final}
+and r.status = 'CA'
+and c.bairro like $P{bairro}
+and c.id like $P{cliente}
+and r.id_usuario like $P{vendedor}
+and c.id_estado like $P{id_estado}
+and c.id_cidade like $P{id_cidade}
+
+
+group by c.id
+order by $P!{ordem}
+--------------------------------------------------
+Relatório: REL_FINACEIRO_CONTAS_VENCER_VENCIDAS_DET.jrxml
+SQL Utilizado:
+select
+if(r.status = 'CR',(select datediff(r.vencimento,r.data_rec)) ,(select datediff(r.vencimento,curdate())) ) as dias,
+r.id_empresa,
+r.id,
+r.tipo,
+r.documento,
+r.parcela,
+r.lancamento,
+r.vencimento,
+r.valor_original,
+e.multa ,
+e.juros_diario,
+p.nome as pagamento
+
+from receber r
+
+inner join empresa e on r.id_empresa = e.id
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{empresas}
+and r.id_cliente = $P{id_cliente}
+and r.lancamento between $P{dt_inicial} and $P{dt_final}
+and status = 'CA'
+and tipo in ('FV','FD')
+
+order by r.emissao,r.parcela, r.id_empresa
+--------------------------------------------------
+Relatório: REL_FINANCEIRO_CONTAS_PAGAR_PAGAS.jrxml
+SQL Utilizado:
+SELECT e.fantasia,
+       f.nome,
+       p.documento,
+       p.numero_nf,
+       p.lancamento,
+       p.vencimento,
+       p.parcela,
+       p.data_pag,
+       p.tipo,
+       p.status,
+       p.valor,
+       p.valor_pag
+FROM pagar p
+INNER JOIN empresa e ON p.id_empresa = e.id
+INNER JOIN fornecedor f ON p.id_fornecedor = f.id
+WHERE p.id_empresa LIKE $P{empresas}
+AND f.id LIKE $P{fornecedor}
+AND p.data_pag BETWEEN $P{dt_inicial} AND $P{dt_final}
+AND (
+    (p.status LIKE $P{status} AND $P{status} NOT IN ('PC'))
+    OR
+    (p.tipo = $P{status} AND $P{status} IN ('PC'))
+);
+--------------------------------------------------
+Relatório: REL_FINANCEIRO_RECEBER_EXCLUIDA.jrxml
+SQL Utilizado:
+select
+r.id_empresa,
+concat(r.tipo,'-',r.id,'/',documento) as doc,
+e.fantasia as fantasia,
+c.nome as cliente,
+if(data_rec is null, 'ABERTO', 'RECEBIDO') as status,
+r.emissao,
+r.vencimento,
+r.parcela,
+r.valor_original,
+e.juros_diario juros,
+e.multa,
+if(r.status = 'CR',(select datediff(r.vencimento,r.data_rec)),(select datediff(r.vencimento,curdate())))as dias,
+valor_rec,
+data_rec,
+p.nome as pagamento,
+r.historico
+
+from receber r
+
+inner join cliente c on r.id_cliente = c.id
+inner join empresa e on r.id_empresa = e.id
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{empresas}
+and r.tipo = 'CC'
+and date(r.emissao) between $P{dt_inicial} and $P{dt_final}
+and c.id like $P{id_cliente}
+--------------------------------------------------
+Relatório: REL_FISCAL_MDE.jrxml
+SQL Utilizado:
+select
+dados_numeronfe,
+emitente_cnpj_cpf,
+emitente_nome,
+emitente_ie,
+emitente_dhemi,
+emitente_vnf total_nf ,
+emitente_csitnfe status,
+emitente_chnfe chave_nf,
+emitente_tpemi tipo
+from mde
+where emitente_csitnfe like $P{situacao}
+and id_empresa like $P{empresas}
+and date(emitente_dhemi) between  $P{dt_inicial} and $P{dt_final}
+and emitente_tpemi like $P{tipo}
+--------------------------------------------------
+Relatório: REL_FISCAL_MONOFASICOS.jrxml
+SQL Utilizado:
+select t.modelo_nota, t.produto, sum(t.quantidade) quantidade, t.cfop, t.ncm, t.unidade, t.csosn, t.cst, sum(t.total_oper) total_oper,
+t.pis, t.perc_pis, sum(t.total_pis) total_pis, t.cofins, t.perc_cofins, sum(t.total_cofins) total_cofins, nome_empresa
+from (
+select
+'65' as modelo_nota,
+p.nome produto,
+nt.prod_quantidade quantidade,
+nt.prod_cfop cfop,
+nt.prod_ncm ncm,
+nt.prod_ucom unidade,
+nt.icms_csosn csosn,
+nt.icms_cst cst,
+nt.prod_subtotal total_oper,
+nt.pis_cst as pis,
+nt.pis_ppis as perc_pis,
+nt.pis_vpis as total_pis,
+nt.cofins_cst as cofins,
+nt.cofins_pcofins as perc_cofins,
+nt.cofins_vcofins as total_cofins,
+0 as nome_empresa
+from nfce n inner join nfcedet nt on nt.id_nfce = n.id inner join produto p on nt.id_produto = p.id
+where n.dados_status like 'Autorizado'
+and n.id_empresa like $P{empresas}
+and date(ide_dhemi) between $P{dt_inicial} and $P{dt_final}
+and nt.pis_cst like '04'
+and nt.cofins_cst like '04'
+
+UNION ALL
+
+select
+'55' as modelo_nota,
+p.nome produto,
+dt.quantidade quantidade,
+c.codigocfop cfop,
+ncm.codigo ncm,
+un.descricao unidade,
+dt.csosn csosn,
+dt.cst cst,
+dt.subtotal as total_oper,
+dt.pis pis,
+dt.pis_ppis as perc_pis,
+dt.pis_vpis as total_pis,
+dt.cofins cofins,
+dt.cofins_pcofins as perc_cofins,
+dt.cofins_vcofins as total_cofins,
+emp.fantasia as nome_empresa
+from nfe n
+
+inner join nfedet dt on dt.id_nfe = n.id
+inner join cfop c on c.id = dt.id_cfop
+inner join produto p on dt.id_produto = p.id
+inner join naturezaoperacao nat on n.id_naturezaoperacao = nat.id
+inner join unidade un on dt.id_unidade = un.id
+inner join ncm on dt.id_ncm = ncm.id
+inner join empresa emp on emp.id = n.id_empresa
+
+where date(n.data_autorizacao) between $P{dt_inicial} and $P{dt_final}
+and n.id_empresa like $P{empresas}
+and n.situacao like 'Autorizado o uso da NF-e'
+and dt.pis like '04'
+and dt.cofins like '04'
+and nat.tipooperacao like 'Venda') as t
+
+group by modelo_nota, produto, cfop, ncm, unidade, cst, perc_pis, perc_cofins
+order by modelo_nota, produto;
+--------------------------------------------------
+Relatório: REL_FISCAL_NFCE.jrxml
+SQL Utilizado:
+select
+nfce.id_empresa,
+nfce.ide_numero,
+nfce.ide_chaNfe,
+nfce.ide_serie,
+nfce.ide_dhemi,
+nfce.totais_vProd,
+nfce.totais_vDesc,
+nfce.totais_vNF,
+nfce.dados_status,
+emp.fantasia as nome_empresa
+from nfce
+inner join empresa emp on emp.id = nfce.id_empresa
+where nfce.id_empresa like $P{empresas}
+
+and date(nfce.ide_dhemi) between $P{dt_inicial} and $P{dt_final}
+and nfce.dados_status in $P!{status}
+and ide_serie  like $P{serie}
+--------------------------------------------------
+Relatório: REL_FISCAL_RELACAO_DOCUMENTOS_FISCAIS.jrxml
+SQL Utilizado:
+select
+c.codigocfop cfop,
+dt.cst,
+sum(dt.predbcst)predbcst ,
+dt.picms,
+sum(dt.vbc) valor_base_icms,
+sum(dt.vicms) valor_icms,
+sum(dt.subtotal) sub_total,
+dt.pis,
+sum(dt.pis_vpis) valor_pis,
+dt.cofins,
+sum(dt.cofins_vcofins) valor_cofins
+
+
+from nfe n
+inner join nfedet dt on dt.id_nfe = n.id
+inner join cfop c on c.id = dt.id_cfop
+where date(dados_dataemissao) between $P{dt_inicial} and $P{dt_final}
+and n.id_empresa like $P{empresas}
+and n.situacao = 'Autorizado o uso da NF-e'
+group by dt.id_cfop, dt.cst, dt.pis, dt.cofins, dt.picms
+order by dt.id_cfop, dt.cst
+--------------------------------------------------
+Relatório: REL_FLUXO_CAIXA_PDV_SINTETICO_BOBINA.jrxml
+SQL Utilizado:
+select
+r.tipo,
+p.nome as pagamento,
+sum(r.valor) as valor,
+count(*)
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+and tipo in ('AC','VN','VF','FV','SU')
+group by r.tipo, p.id;
+--------------------------------------------------
+Relatório: REL_VENDAS_COMISSAO_USUARIO.jrxml
+SQL Utilizado:
+SELECT
+    id_empresa,
+    id_usuario,
+    usuario,
+    comissao,
+    funcao,
+    quantidade,
+    valor_desconto,
+    valor_acrescimo,
+    total,
+    subtotal,
+    SUM(troca) AS troca
+FROM (
+    SELECT
+        v.id_empresa,
+        u.id AS id_usuario,
+        u.login AS usuario,
+        u.comissao AS comissao,
+        f.funcao,
+        COUNT(DISTINCT v.id) AS quantidade,
+        SUM(vd.valor_desconto) AS valor_desconto,
+        SUM(vd.valor_acrescimo) AS valor_acrescimo,
+        SUM(vd.total) AS total,
+        SUM(vd.sub_total) AS subtotal,
+        0 AS troca
+    FROM
+        vendadet vd
+    INNER JOIN venda v ON vd.id_venda = v.id
+    INNER JOIN usuario u ON v.id_usuario = u.id
+    INNER JOIN funcao f ON u.id_funcao = f.id
+    WHERE
+        v.id_empresa LIKE $P{empresas}
+        AND DATE(v.data_hora) BETWEEN $P{dt_inicial} AND $P{dt_final}
+        AND v.status IN ('VN', 'VF')
+        AND u.comissao > 0
+        AND vd.status = 'OK'
+        AND v.id_usuario LIKE $P{id_usuario}
+    GROUP BY
+        u.id, v.id_empresa
+
+    UNION ALL
+
+    SELECT
+        r.id_empresa,
+        r.id_usuario,
+        u.login AS usuario,
+        0 AS comissao,
+        '' AS funcao,
+        0 AS quantidade,
+        0 AS valor_desconto,
+        0 AS valor_acrescimo,
+        0 AS total,
+        0 AS subtotal,
+        SUM(r.valor) AS troca
+    FROM
+        recebimento r
+    INNER JOIN usuario u ON r.id_usuario = u.id
+    WHERE
+        DATE(r.data_hora) BETWEEN $P{dt_inicial} AND $P{dt_final}
+        AND r.id_empresa LIKE $P{empresas}
+        AND r.id_pagamento = '4'
+        AND r.id_usuario LIKE $P{id_usuario}
+        AND r.tipo IN ('VN', 'VF')
+        AND u.comissao > 0
+    GROUP BY
+        r.id_usuario, r.id_empresa
+) AS t
+GROUP BY id_usuario, id_empresa
+ORDER BY usuario, id_empresa;
+--------------------------------------------------
+Relatório: REL_VENDAS_FORMA_DE_PAGAMENTO_ANALITICO.jrxml
+SQL Utilizado:
+select
+rec.id,
+pag.nome nome,
+rec.tipo,
+rec.id_controle,
+rec.data_hora,
+usuario.login,
+rec.valor
+from recebimento rec
+inner join venda ven on rec.id_Controle = ven.id
+inner join pagamento pag on rec.id_pagamento = pag.id
+inner join usuario usuario on ven.id_usuario = usuario.id
+where  rec.id_empresa like $P{empresas}
+and ven.id_usuario like $P{usuario}
+and date(rec.data_hora) between $P{dt_inicial} and $P{dt_final}
+and rec.id_pagamento like $P{id_pagamento}
+and rec.tipo in ( $P!{status})
+order by $P!{ordem}
+--------------------------------------------------
+Relatório: REL_VENDAS_FORMA_DE_PAGAMENTO_SINTETICO.jrxml
+SQL Utilizado:
+select
+count(rec.id) QUANTIDADE,
+pag.nome NOME,
+sum(rec.valor) TOTAL
+from recebimento rec
+inner join venda ven on rec.id_Controle = ven.id
+inner join pagamento pag on rec.id_pagamento = pag.id
+where rec.id_empresa like $P{empresas}
+and ven.id_usuario like $P{usuario}
+and date(rec.data_hora) between $P{dt_inicial} and $P{dt_final}
+and rec.id_pagamento like $P{id_pagamento}
+and rec.tipo in ( $P!{status})
+group by rec.id_pagamento
+order by  $P!{ordem};
+--------------------------------------------------
+Relatório: VENDAS_SINTETICA.jrxml
+SQL Utilizado:
+select
+v.id,
+v.id_balcao,
+v.data_hora,
+v.status,
+v.coo,
+v.nfce,
+c.nome cliente,
+u.login vendedor,
+e.id as id_empresa,
+e.fantasia empresa,
+v.total,
+v.id_caixa,
+v.valor_desconto,
+v.sub_total,
+c.telefone
+
+from venda v
+
+inner join usuario u on v.id_usuario = u.id
+inner join empresa e on v.id_empresa = e.id
+inner join cliente c on v.id_cliente = c.id
+
+where v.id_empresa like $P{empresas}
+and date(v.data_hora) between $P{dt_inicial} and $P{dt_final}
+and v.id_cliente like $P{cliente}
+and v.id_usuario like $P{usuario}
+and v.id_caixa like $P{caixa}
+and v.status in ($P!{tipo})
+--------------------------------------------------

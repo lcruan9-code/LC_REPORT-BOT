@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ETIQUETA_A4_97X28_2_COLUNAS" language="groovy" columnCount="2" pageWidth="612" pageHeight="842" columnWidth="292" columnSpacing="8" leftMargin="10" rightMargin="10" topMargin="40" bottomMargin="20" uuid="c08c8f13-a968-462f-b8e6-eb6e4693d87e">
+	<property name="ireport.zoom" value="2.853116706110021"/>
+	<property name="ireport.x" value="553"/>
+	<property name="ireport.y" value="0"/>
+	<queryString>
+		<![CDATA[select
+* from tabtempetiqueta]]>
+	</queryString>
+	<field name="id_produto" class="java.lang.String"/>
+	<field name="codigo_barras" class="java.lang.String"/>
+	<field name="referencia" class="java.lang.String"/>
+	<field name="local" class="java.lang.String"/>
+	<field name="nomePreco1" class="java.lang.String"/>
+	<field name="nomePreco2" class="java.lang.String"/>
+	<field name="produto" class="java.lang.String"/>
+	<field name="unidade" class="java.lang.String"/>
+	<field name="empresa" class="java.lang.String"/>
+	<field name="preco_1" class="java.lang.Double"/>
+	<field name="preco_2" class="java.lang.Double"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="73" splitType="Stretch">
+			<textField>
+				<reportElement uuid="31d33451-38d7-4bde-a483-6371be7ee08c" x="141" y="62" width="50" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["UND:"+$F{unidade}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="31d33451-38d7-4bde-a483-6371be7ee08c" x="4" y="16" width="268" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="12" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{produto}+" "+$F{unidade}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="31d33451-38d7-4bde-a483-6371be7ee08c" x="9" y="62" width="45" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["COD:"+$F{id_produto}]]></textFieldExpression>
+			</textField>
+			<textField pattern="R$ #,##0.00">
+				<reportElement uuid="31d33451-38d7-4bde-a483-6371be7ee08c" x="141" y="32" width="131" height="34"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="26" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{preco_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="31d33451-38d7-4bde-a483-6371be7ee08c" x="54" y="62" width="87" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["BARRAS:"+$F{codigo_barras}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="31d33451-38d7-4bde-a483-6371be7ee08c" x="4" y="1" width="268" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{empresa}]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement uuid="1c4b7eac-d5cb-45e5-8316-55e8c0ababb3" x="9" y="32" width="132" height="20"/>
+				<jr:barbecue xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" type="Code128" drawText="false" checksumRequired="false">
+					<jr:codeExpression><![CDATA[String.format("%06d", Integer.valueOf($F{id_produto}))]]></jr:codeExpression>
+				</jr:barbecue>
+			</componentElement>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

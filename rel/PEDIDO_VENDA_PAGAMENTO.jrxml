@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PEDIDO_VENDA_PAGAMENTO" language="groovy" pageWidth="555" pageHeight="72" orientation="Landscape" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="afeb8c81-f462-4879-bf01-f2ea8eb932f3">
+	<property name="ireport.zoom" value="2.7320538214602847"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id_venda" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select
+r.id_pedidovenda,
+r.parcela,
+r.data_vencimento,
+r.valor,
+r.data_recebimento,
+p.nome
+
+
+
+from pedidovendarec r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_pedidovenda = $P{id_venda}
+
+order by r.data_vencimento;]]>
+	</queryString>
+	<field name="id_pedidovenda" class="java.lang.Integer"/>
+	<field name="parcela" class="java.lang.String"/>
+	<field name="data_vencimento" class="java.sql.Date"/>
+	<field name="valor" class="java.lang.Double"/>
+	<field name="data_recebimento" class="java.sql.Date"/>
+	<field name="nome" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="12" splitType="Stretch">
+			<textField>
+				<reportElement uuid="693d09b9-df8c-4b9f-bef5-916fe6ea8159" x="0" y="0" width="22" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{parcela}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy">
+				<reportElement uuid="87341884-0114-4e39-b228-07f6c68f3dd8" x="22" y="0" width="55" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{data_vencimento}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="bf43387f-1bb3-42f0-83af-e9fe67dbe9c4" x="77" y="0" width="53" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{valor}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="0a74b13d-74e6-4f66-86bf-77e0c016c263" x="135" y="0" width="67" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

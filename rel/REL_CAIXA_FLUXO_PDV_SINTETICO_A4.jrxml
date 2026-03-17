@@ -1,0 +1,1950 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="REL_CAIXA_FLUXO_PDV_SINTETICO_A4" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a3656c8e-ad7a-4103-8f48-8a611deecc25">
+	<property name="ireport.zoom" value="1.8627639691774651"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="124"/>
+	<subDataset name="entradas" uuid="10e72666-4900-43cf-9ec2-0fbfbfdb020e">
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+r.tipo,
+p.nome as pagamento,
+sum(r.valor) as valor,
+count(*)
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+and tipo in ('AC','VN','VF','FV','SU')
+and p.id <> '4'
+group by r.tipo, p.id;]]>
+		</queryString>
+		<field name="tipo" class="java.lang.String"/>
+		<field name="pagamento" class="java.lang.String"/>
+		<field name="valor" class="java.lang.Double"/>
+		<field name="count(*)" class="java.lang.Long"/>
+		<variable name="totalEntrada" class="java.lang.Double" calculation="Sum">
+			<variableExpression><![CDATA[$F{valor}]]></variableExpression>
+		</variable>
+	</subDataset>
+	<subDataset name="saidas" uuid="274650f6-d241-4126-95b6-20633575175a">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+r.tipo,
+upper(r.referente),
+upper(p.nome) as pagamento,
+r.valor as valor
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+and tipo in ('SA')]]>
+		</queryString>
+		<field name="tipo" class="java.lang.String"/>
+		<field name="upper(r.referente)" class="java.lang.String"/>
+		<field name="pagamento" class="java.lang.String"/>
+		<field name="valor" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="resumo" uuid="dff735cf-4798-41ff-ab20-75e27a07c87f">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+p.nome as pagamento,
+sum(if(r.tipo in ('AC','VN','VF','FV','SU'), r.valor, 0)) as entrada,
+sum(if(r.tipo = 'SA', r.valor, 0)) as saida
+
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+and p.id <> '4'
+group by p.id]]>
+		</queryString>
+		<field name="pagamento" class="java.lang.String"/>
+		<field name="entrada" class="java.lang.Double"/>
+		<field name="saida" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="canceladas_vc" uuid="2ff77eaf-7bc7-4540-81f4-a1301e0eb2d0">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+c.id,
+c.nome as cliente,
+v.sub_total,
+v.id,
+v.status,
+emissor
+
+from venda v
+
+inner join cliente c on v.id_cliente = c.id
+
+where v.id_empresa like $P{id_empresa}
+and v.id_caixa like $P{id_caixa}
+and v.status in ('VC')
+and v.data_hora between $P{dt_inicial} and $P{dt_final}
+
+order by v.id]]>
+		</queryString>
+		<field name="id" class="java.lang.Integer"/>
+		<field name="cliente" class="java.lang.String"/>
+		<field name="sub_total" class="java.lang.Double"/>
+		<field name="status" class="java.lang.String"/>
+		<field name="emissor" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="recebimento_titulo" uuid="a3d347ba-ffa7-479a-89f7-9b315c928032">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+rr.id,
+rr.documento,
+rr.parcela,
+r.valor,
+p.nome as pagamento,
+c.id as id_cliente,
+c.nome as cliente
+
+from recebimento r
+
+inner join receber rr on r.id_controle = rr.id
+inner join cliente c on rr.id_cliente = c.id
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.tipo in ('FV')
+and r.id_caixa like $P{id_caixa}
+
+order by rr.documento, rr.parcela]]>
+		</queryString>
+		<field name="id" class="java.lang.Integer"/>
+		<field name="documento" class="java.lang.String"/>
+		<field name="parcela" class="java.lang.String"/>
+		<field name="valor" class="java.lang.Double"/>
+		<field name="pagamento" class="java.lang.String"/>
+		<field name="id_cliente" class="java.lang.Integer"/>
+		<field name="cliente" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="estorno" uuid="356647bc-7aba-40d4-9b07-7cd5965f2ee0">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+rr.id,
+rr.documento,
+rr.parcela,
+r.valor,
+p.nome as pagamento,
+c.id as id_cliente,
+c.nome as cliente
+
+from recebimento r
+
+inner join receber rr on r.id_controle = rr.id
+inner join cliente c on rr.id_cliente = c.id
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.tipo in ('FE')
+and r.id_caixa like $P{id_caixa}
+
+order by rr.documento, rr.parcela]]>
+		</queryString>
+		<field name="id" class="java.lang.Integer"/>
+		<field name="documento" class="java.lang.String"/>
+		<field name="parcela" class="java.lang.String"/>
+		<field name="valor" class="java.lang.Double"/>
+		<field name="pagamento" class="java.lang.String"/>
+		<field name="id_cliente" class="java.lang.Integer"/>
+		<field name="cliente" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="fpag_entradas" uuid="4a24f773-3612-4fe4-9f87-ea70e2acd3e7">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+r.tipo,
+p.nome as pagamento,
+sum(r.valor) as valor,
+count(*)
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+and tipo in ('AC','VN','VF','FV','SU')
+group by  p.id]]>
+		</queryString>
+		<field name="tipo" class="java.lang.String"/>
+		<field name="pagamento" class="java.lang.String"/>
+		<field name="valor" class="java.lang.Double"/>
+		<field name="count(*)" class="java.lang.Long"/>
+	</subDataset>
+	<subDataset name="fpag_saidas" uuid="dd0d6a06-7a25-4c69-a852-c7757468d528">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+r.tipo,
+p.nome as pagamento,
+sum(r.valor) as valor,
+count(*)
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+and tipo in ('SA')
+group by  p.id]]>
+		</queryString>
+		<field name="tipo" class="java.lang.String"/>
+		<field name="pagamento" class="java.lang.String"/>
+		<field name="valor" class="java.lang.Double"/>
+		<field name="count(*)" class="java.lang.Long"/>
+	</subDataset>
+	<subDataset name="fpag_resumo" uuid="e96ed5ff-1105-4d1e-ab75-7f0ad90a6f80">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+p.nome as pagamento,
+(select sum(valor) from recebimento rr where rr.id_pagamento = p.id and rr.tipo in ('AC','VN','VF','FV','SU') and rr.data_hora between $P{dt_inicial} and $P{dt_final} and rr.id_caixa like $P{id_caixa}) as entrada,
+(select sum(valor) from recebimento rr where rr.id_pagamento = p.id and rr.tipo in ('SA') and rr.data_hora between $P{dt_inicial} and $P{dt_final} and rr.id_caixa like $P{id_caixa}) as saida
+
+
+from recebimento r
+
+inner join pagamento p on r.id_pagamento = p.id
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.id_caixa like $P{id_caixa}
+group by p.id]]>
+		</queryString>
+		<field name="pagamento" class="java.lang.String"/>
+		<field name="entrada" class="java.lang.Double"/>
+		<field name="saida" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="canceladas_vct" uuid="2ff77eaf-7bc7-4540-81f4-a1301e0eb2d0">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+c.id,
+c.nome as cliente,
+v.sub_total,
+v.id,
+v.status,
+emissor
+
+from venda v
+
+inner join cliente c on v.id_cliente = c.id
+
+where v.id_empresa like $P{id_empresa}
+and v.id_caixa like $P{id_caixa}
+and v.status in ('VCT')
+and v.data_hora between $P{dt_inicial} and $P{dt_final}
+
+order by v.id]]>
+		</queryString>
+		<field name="id" class="java.lang.Integer"/>
+		<field name="cliente" class="java.lang.String"/>
+		<field name="sub_total" class="java.lang.Double"/>
+		<field name="status" class="java.lang.String"/>
+		<field name="emissor" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="total_canceladas_vct" uuid="2ff77eaf-7bc7-4540-81f4-a1301e0eb2d0">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+sum(v.sub_total) sub_total
+
+from venda v
+
+where v.id_empresa like $P{id_empresa}
+and v.id_caixa like $P{id_caixa}
+and v.status in ('VCT')
+and v.data_hora between $P{dt_inicial} and $P{dt_final}]]>
+		</queryString>
+		<field name="sub_total" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="total_canceladas_vc" uuid="2ff77eaf-7bc7-4540-81f4-a1301e0eb2d0">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+sum(v.sub_total) sub_total
+
+from venda v
+
+where v.id_empresa like $P{id_empresa}
+and v.id_caixa like $P{id_caixa}
+and v.status in ('VC')
+and v.data_hora between $P{dt_inicial} and $P{dt_final}]]>
+		</queryString>
+		<field name="sub_total" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="total_recebimento_titulo" uuid="2ff77eaf-7bc7-4540-81f4-a1301e0eb2d0">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+sum(r.valor) as valor
+
+from recebimento r
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.tipo in ('FV')
+and r.id_caixa like $P{id_caixa}]]>
+		</queryString>
+		<field name="valor" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="total_estorno" uuid="2ff77eaf-7bc7-4540-81f4-a1301e0eb2d0">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+sum(r.valor) as valor
+
+from recebimento r
+
+where r.id_empresa like $P{id_empresa}
+and r.data_hora between $P{dt_inicial} and $P{dt_final}
+and r.tipo in ('FE')
+and r.id_caixa like $P{id_caixa}]]>
+		</queryString>
+		<field name="valor" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="totaisEntSai" uuid="e99c301a-5c97-4c78-9b05-2776db8d78f2">
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="tipo" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+sum(if(r.tipo in ('AC','VN','VF','FV','SU'), r.valor, 0)) as entrada,
+sum(if(r.tipo in ('SA'), r.valor, 0)) as saida
+
+from recebimento r
+
+where r.id_empresa like $P{id_empresa}
+and r.id_caixa like $P{id_caixa}
+and r.data_hora between $P{dt_inicial} and if($P{dt_final} is null, now(), $P{dt_final})
+and r.id_pagamento <> 4
+and r.tipo in $P!{tipo}]]>
+		</queryString>
+		<field name="entrada" class="java.lang.Double"/>
+		<field name="saida" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="trocas" uuid="d99dfbd2-b4d5-4173-bea9-bcb0e1d3aa24">
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_empresa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[SELECT p.id,
+p.nome,
+count(p.id) AS qtde,
+sum(r.valor) AS total
+FROM recebimento r
+INNER JOIN pagamento p ON r.id_pagamento = p.id
+WHERE r.id_empresa like $P{id_empresa}
+AND r.id_caixa like $P{id_caixa}
+AND r.data_hora BETWEEN $P{dt_inicial} AND $P{dt_final}
+AND p.id = 4
+GROUP BY p.id;]]>
+		</queryString>
+		<field name="id" class="java.lang.Integer"/>
+		<field name="nome" class="java.lang.String"/>
+		<field name="qtde" class="java.lang.Long"/>
+		<field name="total" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="vendedores" uuid="27fbd3d4-0037-4253-9a5a-f5eeaf018165">
+		<parameter name="empresa" class="java.lang.String"/>
+		<parameter name="dt_inicial" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dt_final" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="id_caixa" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="url_logo" class="java.lang.Object"/>
+		<parameter name="sistema" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+v.id_usuario,
+v.id_caixa,
+v.data_hora,
+v.total,
+u.login from venda v
+inner join usuario u on u.id = v.id_usuario
+where v.data_hora between $P{dt_inicial} and $P{dt_final}
+and v.id_caixa = $P{id_caixa}
+and v.id_empresa like $P{empresa}]]>
+		</queryString>
+		<field name="id_usuario" class="java.lang.Integer"/>
+		<field name="id_caixa" class="java.lang.Integer"/>
+		<field name="data_hora" class="java.sql.Timestamp"/>
+		<field name="total" class="java.lang.Double"/>
+		<field name="login" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="empresas" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="empresa" class="java.lang.String"/>
+	<parameter name="dt_inicial" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dt_final" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="id_caixa" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="url_logo" class="java.lang.Object"/>
+	<parameter name="sistema" class="java.lang.String"/>
+	<parameter name="status" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+c.id,
+c.id_empresa,
+c.data_hora_abertura,
+c.data_hora_fechamento,
+c.id_caixa,
+u.login as operador,
+uu.login as supervisor
+
+FROM caixadet c
+
+inner join usuario u on u.id = c.id_operador
+inner join usuario uu on uu.id = c.id_supervisor
+
+where c.id_caixa like $P{id_caixa}
+and date(data_hora_abertura) between $P{dt_inicial} and $P{dt_final}
+and c.id_empresa like $P{empresas}
+$P!{status}
+
+order by c.id_empresa, c.id]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="id_empresa" class="java.lang.Integer"/>
+	<field name="data_hora_abertura" class="java.sql.Timestamp"/>
+	<field name="data_hora_fechamento" class="java.sql.Timestamp"/>
+	<field name="id_caixa" class="java.lang.Long"/>
+	<field name="operador" class="java.lang.String"/>
+	<field name="supervisor" class="java.lang.String"/>
+	<variable name="total_cancelada_vc" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="70" splitType="Stretch">
+			<textField>
+				<reportElement uuid="a0d6594c-f582-4d33-9628-3d15c1c8ca25" x="114" y="0" width="318" height="42"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="17" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{empresa}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="02986d57-b74d-40f8-98da-106b730215ff" x="114" y="42" width="318" height="28"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="13" isBold="true"/>
+				</textElement>
+				<text><![CDATA[MOVIMENTO DE CAIXA PDV - SINTÉTICO]]></text>
+			</staticText>
+			<image>
+				<reportElement uuid="c730e56d-2a33-479b-a6a8-aa0ec81e1043" x="0" y="0" width="114" height="70"/>
+				<imageExpression><![CDATA[$P{url_logo}]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="432" y="7" width="32" height="8"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PERÍODO:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="432" y="0" width="32" height="8"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EMPRESA:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="464" y="0" width="91" height="8"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{empresas}.equals("%%") ? "TODAS" : $P{empresas}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="464" y="7" width="91" height="8"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($P{dt_inicial}.replace("-","").substring(6,8) +"/"+$P{dt_inicial}.replace("-","").substring(4,6) + "/" + $P{dt_inicial}.replace("-","").substring(0,4)) + " ATÉ " +
+($P{dt_final}.replace("-","").substring(6,8) +"/"+$P{dt_final}.replace("-","").substring(4,6) + "/" + $P{dt_final}.replace("-","").substring(0,4))]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="464" y="14" width="91" height="8"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{id_caixa} == "%%" ? "TODOS" : $P{id_caixa}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="432" y="14" width="32" height="8"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CAIXA:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="464" y="21" width="91" height="8"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{status}.equals(" and c.data_hora_fechamento is null ") ? "ABERTO"
+: $P{status}.equals(" and c.data_hora_fechamento <> '' ") ? "FECHADO"
+: "TODOS"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="432" y="21" width="32" height="8"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[STATUS:]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="47" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="d40424e0-3a9f-441a-bcb2-8c71dc4a5479" x="66" y="3" width="29" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CAIXA:]]></text>
+			</staticText>
+			<textField pattern="0000">
+				<reportElement uuid="40b1ffbf-cbd0-4fe4-b405-d5c89010938e" x="95" y="3" width="29" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{id_caixa}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d40424e0-3a9f-441a-bcb2-8c71dc4a5479" x="194" y="3" width="41" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[OPERADOR:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d40424e0-3a9f-441a-bcb2-8c71dc4a5479" x="0" y="13" width="71" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PERÍODO INICIAL:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d40424e0-3a9f-441a-bcb2-8c71dc4a5479" x="0" y="3" width="37" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EMPRESA:]]></text>
+			</staticText>
+			<textField pattern="">
+				<reportElement uuid="40b1ffbf-cbd0-4fe4-b405-d5c89010938e" x="235" y="3" width="87" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{operador}]]></textFieldExpression>
+			</textField>
+			<textField pattern="">
+				<reportElement uuid="40b1ffbf-cbd0-4fe4-b405-d5c89010938e" x="372" y="3" width="99" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{supervisor}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d40424e0-3a9f-441a-bcb2-8c71dc4a5479" x="322" y="3" width="50" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SUPERVISOR:]]></text>
+			</staticText>
+			<textField pattern="0000">
+				<reportElement uuid="40b1ffbf-cbd0-4fe4-b405-d5c89010938e" x="37" y="3" width="29" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{id_empresa}]]></textFieldExpression>
+			</textField>
+			<textField pattern="0000">
+				<reportElement uuid="40b1ffbf-cbd0-4fe4-b405-d5c89010938e" x="165" y="3" width="29" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{id}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d40424e0-3a9f-441a-bcb2-8c71dc4a5479" x="124" y="3" width="41" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[COD. MOV:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy HH:mm:ss">
+				<reportElement uuid="40b1ffbf-cbd0-4fe4-b405-d5c89010938e" x="71" y="13" width="87" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{data_hora_abertura}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy HH:mm:ss">
+				<reportElement uuid="40b1ffbf-cbd0-4fe4-b405-d5c89010938e" x="71" y="23" width="87" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{data_hora_fechamento} == null ? "(CAIXA ABERTO) (CAIXA ABERTO)" : $F{data_hora_fechamento}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d40424e0-3a9f-441a-bcb2-8c71dc4a5479" x="0" y="23" width="71" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PERÍODO FINAL:]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="642925d9-ecbe-4bae-b75a-ca3994fb9eb8" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="1.0"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="fbd62b8e-bca0-4e04-8f20-7f060d4640b9" x="0" y="37" width="555" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ENTRADAS]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="36" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="642925d9-ecbe-4bae-b75a-ca3994fb9eb8" x="0" y="46" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="554" y="36" width="1" height="11"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="0" y="36" width="1" height="11"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+		</band>
+		<band height="10">
+			<componentElement>
+				<reportElement uuid="425e61db-eec0-44d8-a2fa-e1b4559472f1" x="0" y="0" width="555" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="entradas" uuid="9ed791aa-56d8-46a2-88de-a087f44be099">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="555">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="9" y="0" width="110" height="10"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["(" + $F{tipo} + ")" + $F{pagamento}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="432" y="0" width="111" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor}]]></textFieldExpression>
+						</textField>
+						<textField pattern="">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="235" y="0" width="74" height="10"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{count(*)}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="23">
+			<componentElement>
+				<reportElement uuid="9bbdddaa-406f-41e8-a1d9-cd859e5d473d" x="0" y="11" width="555" height="12"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="saidas" uuid="61b97bcd-4181-49f8-b9dd-c0b925302e1b">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="12" width="555">
+						<textField>
+							<reportElement uuid="6539c21f-91d7-4241-950a-c23c2d9e62d4" x="9" y="0" width="110" height="12"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["(" + $F{tipo} + ")"+ $F{pagamento}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="25180b15-f4ab-4e60-93f9-53736a52a824" x="451" y="0" width="92" height="12"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="6539c21f-91d7-4241-950a-c23c2d9e62d4" x="119" y="0" width="332" height="12"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{upper(r.referente)} + " - "]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement uuid="5854e305-c2c9-492f-a4ba-e6417e3b521e" x="0" y="1" width="555" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SAÍDAS]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="10" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="0" y="0" width="1" height="11"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="554" y="0" width="1" height="11"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+		</band>
+		<band height="22">
+			<staticText>
+				<reportElement uuid="5854e305-c2c9-492f-a4ba-e6417e3b521e" x="0" y="1" width="555" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RESUMO (ENTRADAS - SAÍDAS)]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement uuid="6c28230a-f200-4931-9782-c9be69d8b2e7" x="0" y="11" width="555" height="11"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="resumo" uuid="3009cb0f-b0b6-4d0e-adb0-e7ce552c501d">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="11" width="555">
+						<textField>
+							<reportElement uuid="3261e4f8-7098-4b8b-a22a-e57c43027f4a" x="9" y="0" width="148" height="10"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{pagamento}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="e1a2f996-5874-47af-82e0-63583990abcf" x="432" y="0" width="111" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[($F{entrada} == null ? 0 : $F{entrada})
+-
+($F{saida} == null ? 0 : $F{saida})]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="10" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="0" y="0" width="1" height="11"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="554" y="0" width="1" height="11"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+		</band>
+		<band height="24">
+			<staticText>
+				<reportElement uuid="5854e305-c2c9-492f-a4ba-e6417e3b521e" x="0" y="0" width="555" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RESUMO (TOTAIS)]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="9" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="0" y="0" width="1" height="10"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<componentElement>
+				<reportElement uuid="425e61db-eec0-44d8-a2fa-e1b4559472f1" x="0" y="10" width="187" height="14"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="totaisEntSai" uuid="9ed791aa-56d8-46a2-88de-a087f44be099">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="tipo">
+							<datasetParameterExpression><![CDATA["('AC','VN','VF','FV','SU','SA')"]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="14" width="187">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="9" y="0" width="85" height="14"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7" isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["TOTAIS ENTRADAS:"]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="110" y="0" width="72" height="14"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7" isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{entrada} == null ? 0 : $F{entrada}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="554" y="0" width="1" height="10"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<componentElement>
+				<reportElement uuid="425e61db-eec0-44d8-a2fa-e1b4559472f1" x="372" y="10" width="181" height="14"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="totaisEntSai" uuid="9ed791aa-56d8-46a2-88de-a087f44be099">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="tipo">
+							<datasetParameterExpression><![CDATA["('AC','VN','VF','FV','SU','SA')"]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="14" width="181">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="7" y="0" width="72" height="14"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7" isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["TOTAL:"]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="99" y="0" width="72" height="14"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7" isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA[($F{entrada} == null ? 0 : $F{entrada})
+-
+($F{saida} == null ? 0 : $F{saida})]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<componentElement>
+				<reportElement uuid="425e61db-eec0-44d8-a2fa-e1b4559472f1" x="187" y="10" width="185" height="14"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="totaisEntSai" uuid="9ed791aa-56d8-46a2-88de-a087f44be099">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="tipo">
+							<datasetParameterExpression><![CDATA["('AC','VN','VF','FV','SU','SA')"]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="14" width="185">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="9" y="0" width="72" height="14"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7" isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["TOTAIS SAÍDAS:"]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="103" y="0" width="72" height="14"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7" isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{saida} == null ? 0 : $F{saida}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="20">
+			<staticText>
+				<reportElement uuid="5854e305-c2c9-492f-a4ba-e6417e3b521e" x="0" y="0" width="555" height="10"/>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TROCAS]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement uuid="bbe4670c-eef3-427c-b688-45815be18052" x="1" y="10" width="554" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="trocas" uuid="209d3beb-3d5b-40f6-b5f3-3b0b89cac868">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="554">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="9" y="0" width="94" height="10"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["TOTAL:"]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="469" y="0" width="75" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total} == null ? 0 : $F{total}]]></textFieldExpression>
+						</textField>
+						<textField pattern="">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="234" y="0" width="74" height="10"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{qtde} == null ? 0 : $F{qtde}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="10">
+			<staticText>
+				<reportElement uuid="fbd62b8e-bca0-4e04-8f20-7f060d4640b9" x="0" y="0" width="277" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VENDAS CANCELADAS (VC)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="fbd62b8e-bca0-4e04-8f20-7f060d4640b9" x="277" y="0" width="278" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VENDAS CANCELADAS (VCT)]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="48ff9a42-d3cb-490d-bd56-ed392308d327" x="554" y="0" width="1" height="10"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="0" y="0" width="1" height="10"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="277" y="0" width="1" height="9"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="b2b9a695-53ed-4496-a826-326d759efab2" x="0" y="9" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+		</band>
+		<band height="10">
+			<componentElement>
+				<reportElement uuid="17e641eb-7c36-47a9-aa45-99a4288e2cc0" x="0" y="0" width="278" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="canceladas_vc" uuid="01559bb9-a315-48b8-97c0-c78710537713">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="278">
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="9" y="0" width="57" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{emissor}.equals("NFC-e") ? "VF-" + $F{id}
+:
+"VN-" + $F{id}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="66" y="0" width="152" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{id}+"-"+$F{cliente}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="218" y="0" width="52" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{sub_total}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<componentElement>
+				<reportElement uuid="17e641eb-7c36-47a9-aa45-99a4288e2cc0" x="278" y="0" width="277" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="canceladas_vct" uuid="01559bb9-a315-48b8-97c0-c78710537713">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="277">
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="6" y="0" width="57" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{emissor}.equals("NFC-e") ? "VF-" + $F{id}
+:
+"VN-" + $F{id}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="63" y="0" width="152" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{id}+"-"+$F{cliente}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="214" y="0" width="52" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{sub_total}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="10">
+			<componentElement>
+				<reportElement uuid="bbe4670c-eef3-427c-b688-45815be18052" x="0" y="0" width="278" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_canceladas_vc" uuid="209d3beb-3d5b-40f6-b5f3-3b0b89cac868">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="278">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="9" y="0" width="94" height="10"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["TOTAL:"]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="197" y="0" width="73" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{sub_total} == null ? 0 : $F{sub_total}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<componentElement>
+				<reportElement uuid="bbe4670c-eef3-427c-b688-45815be18052" x="278" y="0" width="276" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_canceladas_vct" uuid="209d3beb-3d5b-40f6-b5f3-3b0b89cac868">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="276">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="9" y="0" width="94" height="10"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["TOTAL:"]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="196" y="0" width="70" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{sub_total} == null ? 0 : $F{sub_total}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="10">
+			<staticText>
+				<reportElement uuid="fbd62b8e-bca0-4e04-8f20-7f060d4640b9" x="0" y="0" width="555" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RECEBIMENTO DE TÍTULOS (FV)]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="0" y="0" width="1" height="10"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="b2b9a695-53ed-4496-a826-326d759efab2" x="0" y="9" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="48ff9a42-d3cb-490d-bd56-ed392308d327" x="554" y="0" width="1" height="10"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+		</band>
+		<band height="10">
+			<componentElement>
+				<reportElement uuid="ce8c7dee-6e07-4e38-b49c-f1ac9821ea16" x="-1" y="0" width="555" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="recebimento_titulo" uuid="b31e8425-ecf6-4176-b82a-e0f0f7df63f2">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="555">
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="95" y="0" width="248" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{id_cliente}+"-"+$F{cliente}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="377" y="0" width="100" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{pagamento}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="477" y="0" width="68" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="10" y="0" width="85" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["FV-"+$F{id}+"/"+$F{documento}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="343" y="0" width="34" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{parcela}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="26">
+			<componentElement>
+				<reportElement uuid="bbe4670c-eef3-427c-b688-45815be18052" x="0" y="0" width="554" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_recebimento_titulo" uuid="209d3beb-3d5b-40f6-b5f3-3b0b89cac868">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="554">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="9" y="0" width="94" height="10"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["TOTAL:"]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="469" y="0" width="75" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor} == null ? 0 : $F{valor}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="10">
+			<staticText>
+				<reportElement uuid="fbd62b8e-bca0-4e04-8f20-7f060d4640b9" x="0" y="0" width="555" height="10"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VENDEDORES]]></text>
+			</staticText>
+		</band>
+		<band height="12">
+			<componentElement>
+				<reportElement uuid="4a3691f8-9bc0-4329-b9cb-be2bd1e659ce" x="0" y="0" width="554" height="12"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<datasetRun subDataset="vendedores" uuid="4834d89c-b7bd-4018-83c8-b33cdb6089c8">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="12" width="554">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="0" y="0" width="258" height="10"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{login}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="414" y="0" width="138" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="11">
+			<line>
+				<reportElement uuid="fd965f02-c18e-48e5-90e2-d3fef9a2648f" x="-1" y="1" width="1" height="10"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="ef6e028b-8aa6-459f-93d7-072b185e0875" x="-1" y="1" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="b2b9a695-53ed-4496-a826-326d759efab2" x="-1" y="10" width="553" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="fbd62b8e-bca0-4e04-8f20-7f060d4640b9" x="1" y="0" width="555" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ESTORNOS (FE)]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="48ff9a42-d3cb-490d-bd56-ed392308d327" x="553" y="1" width="1" height="10"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+		</band>
+		<band height="10">
+			<componentElement>
+				<reportElement uuid="b52e91fa-fd60-47ec-9315-ebf8096b0d0e" x="2" y="0" width="554" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="estorno" uuid="c24aea39-c74f-4bb2-ad53-29fd52c3665d">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="554">
+						<textField pattern="#,##0.00">
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="478" y="0" width="68" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="95" y="0" width="249" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{id_cliente}+"-"+$F{cliente}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="378" y="0" width="100" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{pagamento}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="10" y="0" width="85" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["FE-"+$F{id}+"/"+$F{documento}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="7edc6eed-7fc6-4fcc-b286-d030b84adb47" x="308" y="0" width="34" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{parcela}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="10">
+			<componentElement>
+				<reportElement uuid="bbe4670c-eef3-427c-b688-45815be18052" x="0" y="0" width="554" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_estorno" uuid="209d3beb-3d5b-40f6-b5f3-3b0b89cac868">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$F{data_hora_abertura}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$F{data_hora_fechamento} == null ? $P{dt_final} : $F{data_hora_fechamento}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_caixa">
+							<datasetParameterExpression><![CDATA[$F{id_caixa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="id_empresa">
+							<datasetParameterExpression><![CDATA[$F{id_empresa}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="554">
+						<textField>
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="9" y="0" width="94" height="10"/>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA["TOTAL:"]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c5d70b23-bdc1-4dc3-98a0-1f6dd5355f17" x="470" y="0" width="75" height="10"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor} == null ? 0 : $F{valor}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="11" splitType="Stretch">
+			<textField evaluationTime="Report">
+				<reportElement uuid="d0caf300-93be-47b8-bf1c-075ffc6e1a1d" x="275" y="1" width="82" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " +$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="417" y="1" width="45" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<text><![CDATA[Impresso:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="557f72e6-8914-46b3-bb57-4c14c745de27" x="0" y="1" width="190" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{sistema}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy hh:mm:ss">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="462" y="1" width="93" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d58e0adb-3d30-4c64-9b1b-e9348be3cee2" x="194" y="1" width="81" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="aea8d420-3023-48c4-8fc8-4f0490d1c152" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+		</band>
+	</pageFooter>
+	<lastPageFooter>
+		<band height="43">
+			<staticText>
+				<reportElement uuid="916f62ef-25e1-4546-9cd8-07da47ee97b6" x="1" y="0" width="114" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[AC - Abertura de caixa]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4adeeed4-012c-439b-9563-303c04fa79eb" x="1" y="10" width="114" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[SU - Suprimentos]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="47a015b5-4b5f-453f-b2d0-77771c4ea369" x="1" y="20" width="114" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[SA - Sangrias]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a91b8976-2a4b-42d9-b03d-4cf3ca6cda2c" x="190" y="0" width="134" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[FV - Recebimento de títulos]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ac955eec-5cdc-4468-92a6-81da9cfe9394" x="190" y="20" width="134" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[VN - Vendas]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e0cf67f6-d638-4ce1-818d-5ae923d858c8" x="190" y="10" width="134" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[FE - Estorno]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c979838f-16ca-4dfb-b219-e2696f456ab5" x="395" y="0" width="158" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[VF  - Vendas]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f45eb4d7-683e-479e-9084-fc8db8fe77ca" x="395" y="10" width="158" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[VC  - Vendas canceladas]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="62587b91-27c4-4043-97ac-838336ec7967" x="395" y="20" width="158" height="11"/>
+				<textElement>
+					<font fontName="Monospaced" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[VCT - Vendas canceladas em tela]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="d58e0adb-3d30-4c64-9b1b-e9348be3cee2" x="194" y="33" width="81" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="557f72e6-8914-46b3-bb57-4c14c745de27" x="0" y="33" width="190" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{sistema}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="417" y="33" width="45" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<text><![CDATA[Impresso:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy hh:mm:ss">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="462" y="33" width="93" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement uuid="d0caf300-93be-47b8-bf1c-075ffc6e1a1d" x="275" y="33" width="82" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " +$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="aea8d420-3023-48c4-8fc8-4f0490d1c152" x="0" y="32" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="aea8d420-3023-48c4-8fc8-4f0490d1c152" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+		</band>
+	</lastPageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

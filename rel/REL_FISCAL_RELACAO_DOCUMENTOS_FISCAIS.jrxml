@@ -1,0 +1,1412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="REL_FISCAL_RELACAO_DOCUMENTOS_FISCAIS" pageWidth="595" pageHeight="842" orientation="Landscape" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ddb7fa65-ecd7-43d7-8567-52deae982d69">
+	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<subDataset name="nfe" uuid="f3385bca-31f4-4a24-b860-3f59110def04">
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+c.codigocfop cfop,
+dt.cst,
+sum(dt.predbcst)predbcst ,
+dt.picms,
+sum(dt.vbc) valor_base_icms,
+sum(dt.vicms) valor_icms,
+sum(dt.subtotal) sub_total,
+dt.pis,
+sum(dt.pis_vpis) valor_pis,
+dt.cofins,
+sum(dt.cofins_vcofins) valor_cofins
+
+
+from nfe n
+inner join nfedet dt on dt.id_nfe = n.id
+inner join cfop c on c.id = dt.id_cfop
+where date(dados_dataemissao) between $P{dt_inicial} and $P{dt_final}
+and n.id_empresa like $P{empresas}
+and n.situacao = 'Autorizado o uso da NF-e'
+group by dt.id_cfop, dt.cst, dt.pis, dt.cofins, dt.picms
+order by dt.id_cfop, dt.cst]]>
+		</queryString>
+		<field name="cfop" class="java.lang.String"/>
+		<field name="cst" class="java.lang.String"/>
+		<field name="predbcst" class="java.lang.Double"/>
+		<field name="picms" class="java.lang.Double"/>
+		<field name="valor_base_icms" class="java.lang.Double"/>
+		<field name="valor_icms" class="java.lang.Double"/>
+		<field name="sub_total" class="java.lang.Double"/>
+		<field name="pis" class="java.lang.String"/>
+		<field name="valor_pis" class="java.lang.Double"/>
+		<field name="cofins" class="java.lang.String"/>
+		<field name="valor_cofins" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="nfce" uuid="f87932f0-d11a-49d9-ad99-e49e7c0775a1">
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+nt.prod_cfop,
+nt.icms_csosn,
+nt.icms_csosn,
+nt.icms_picms as aliquota_icms,
+sum(nt.prod_subtotal) subtotal,
+sum(nt.icms_vicms) total_icms,
+nt.icms_vbc,
+nt.pis_cst as pis,
+sum(nt.pis_vbc) as base_pis,
+nt.pis_ppis as perc_pis,
+sum(nt.pis_vpis) as total_pis,
+nt.cofins_cst as cofins,
+sum(nt.cofins_vbc) as base_cofins,
+nt.cofins_pcofins as perc_cofins,
+sum(nt.cofins_vcofins) as total_cofins,
+nt.icms_predbc
+
+from nfce n
+inner join nfcedet nt on nt.id_nfce = n.id
+where date(ide_dhemi) between $P{dt_inicial} and $P{dt_final}
+and dados_status = 'Autorizado'
+and n.id_empresa like $P{empresas}
+
+group by nt.id_cfop, nt.id_cst, nt.cofins_cst, nt.icms_picms
+order by nt.id_cfop, nt.id_cst]]>
+		</queryString>
+		<field name="prod_cfop" class="java.lang.String"/>
+		<field name="icms_csosn" class="java.lang.String"/>
+		<field name="aliquota_icms" class="java.lang.Double"/>
+		<field name="subtotal" class="java.lang.Double"/>
+		<field name="total_icms" class="java.lang.Double"/>
+		<field name="icms_vbc" class="java.lang.Double"/>
+		<field name="pis" class="java.lang.String"/>
+		<field name="base_pis" class="java.lang.Double"/>
+		<field name="perc_pis" class="java.lang.Double"/>
+		<field name="total_pis" class="java.lang.Double"/>
+		<field name="cofins" class="java.lang.String"/>
+		<field name="base_cofins" class="java.lang.Double"/>
+		<field name="perc_cofins" class="java.lang.Double"/>
+		<field name="total_cofins" class="java.lang.Double"/>
+		<field name="icms_predbc" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="entradas" uuid="8b193878-9fdd-49f1-9684-c3da5536a660">
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+cf.codigocfop cfop,
+c.codigotributario cst,
+dt.cst_pis pis,
+sum(dt.pis) total_pis,
+dt.cst_cofins cofins,
+sum(dt.cofins) total_cofins,
+dt.aliquota_redbasecalculo redicms,
+dt.aliquota_icms,
+sum(dt.base_calculo) base_icms,
+dt.aliquota_icms,
+sum(dt.icms) total_icms,
+sum(dt.sub_total) subtotal
+
+
+from entrada e
+inner join entradadet dt on dt.id_entrada = e.id
+inner join cst c on c.id = dt.id_cst
+inner join cfop cf on cf.id = dt.id_cfop
+where date(data_hora) between $P{dt_inicial} and $P{dt_final}
+and e.id_empresa like $P{empresas}
+and e.chave_nfe not in("")
+and e.status = 'CC'
+group by dt.id_cfop, dt.id_cst, dt.cst_pis, dt.cst_cofins, dt.aliquota_icms
+order by dt.id_cfop, dt.id_cst]]>
+		</queryString>
+		<field name="cfop" class="java.lang.String"/>
+		<field name="cst" class="java.lang.String"/>
+		<field name="pis" class="java.lang.String"/>
+		<field name="total_pis" class="java.lang.Double"/>
+		<field name="cofins" class="java.lang.String"/>
+		<field name="total_cofins" class="java.lang.Double"/>
+		<field name="redicms" class="java.lang.Double"/>
+		<field name="aliquota_icms" class="java.lang.Double"/>
+		<field name="base_icms" class="java.lang.Double"/>
+		<field name="total_icms" class="java.lang.Double"/>
+		<field name="subtotal" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="nfce_canceladas" uuid="88d1406b-5dc9-4472-a7e4-781430e9d8fe">
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+n.ide_serie serie_nfce,
+n.ide_numero numero_nfce,
+n.ide_dhemi data_hora,
+n.totais_vnf total_nfce
+
+from nfce n
+where n.dados_status = 'Cancelada'
+and date(n.ide_dhemi) between $P{dt_inicial} and $P{dt_final}
+and n.id_empresa like $P{empresas}]]>
+		</queryString>
+		<field name="serie_nfce" class="java.lang.String"/>
+		<field name="numero_nfce" class="java.lang.String"/>
+		<field name="data_hora" class="java.sql.Timestamp"/>
+		<field name="total_nfce" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="nfe_canceladas" uuid="4c3f91b1-b1d9-43ec-8821-84558f8f1a8f">
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+dados_serie serie_nfe,
+dados_n_nota numero_nfe,
+cancel_datahora datahora_nfe,
+calc_valortotalnota total_nfe
+from nfe
+where date(cancel_datahora)  between $P{dt_inicial} and $P{dt_final}
+and situacao = 'Cancelada'
+and id_empresa like $P{empresas}]]>
+		</queryString>
+		<field name="serie_nfe" class="java.lang.String"/>
+		<field name="numero_nfe" class="java.lang.String"/>
+		<field name="datahora_nfe" class="java.sql.Timestamp"/>
+		<field name="total_nfe" class="java.lang.Double"/>
+	</subDataset>
+	<subDataset name="total_nfe_cancelada" uuid="4c3f91b1-b1d9-43ec-8821-84558f8f1a8f">
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+sum(calc_valortotalnota) total_nfe
+from nfe
+where date(cancel_datahora)  between $P{dt_inicial} and $P{dt_final}
+and situacao = 'Cancelada'
+and id_empresa like $P{empresas}]]>
+		</queryString>
+		<field name="total_nfe" class="java.lang.Double"/>
+		<variable name="total_nfe_canceladas" class="java.lang.Double" calculation="Sum">
+			<variableExpression><![CDATA[$F{total_nfe}]]></variableExpression>
+		</variable>
+	</subDataset>
+	<subDataset name="total_nfce_cancelada" uuid="88d1406b-5dc9-4472-a7e4-781430e9d8fe">
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+sum(n.totais_vnf) total_nfce
+from nfce n
+where n.dados_status = 'Cancelada'
+and date(n.ide_dhemi) between $P{dt_inicial} and $P{dt_final}
+and n.id_empresa like $P{empresas}]]>
+		</queryString>
+		<field name="total_nfce" class="java.lang.Double"/>
+		<variable name="total_nfce_canceladas" class="java.lang.Double" calculation="Sum">
+			<variableExpression><![CDATA[$F{total_nfce}]]></variableExpression>
+			<initialValueExpression><![CDATA[]]></initialValueExpression>
+		</variable>
+	</subDataset>
+	<subDataset name="total_nfe" uuid="f3385bca-31f4-4a24-b860-3f59110def04">
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+sum(calc_valortotalnota) total_nf
+from nfe
+where date(dados_dataemissao) between $P{dt_inicial} and $P{dt_final}
+and situacao = 'Autorizado o uso da NF-e'
+and id_empresa like $P{empresas}]]>
+		</queryString>
+		<field name="total_nf" class="java.lang.Double"/>
+		<variable name="total_nfe" class="java.lang.Double" calculation="Sum">
+			<variableExpression><![CDATA[$F{total_nf}]]></variableExpression>
+			<initialValueExpression><![CDATA[]]></initialValueExpression>
+		</variable>
+	</subDataset>
+	<subDataset name="total_nfce" uuid="f87932f0-d11a-49d9-ad99-e49e7c0775a1">
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+sum(totais_vnf) total_nfce
+
+from nfce n
+where date(ide_dhemi) between $P{dt_inicial} and $P{dt_final}
+and dados_status = 'Autorizado'
+and n.id_empresa like $P{empresas}]]>
+		</queryString>
+		<field name="total_nfce" class="java.lang.Double"/>
+		<variable name="total_nfce" class="java.lang.Double" calculation="Sum">
+			<variableExpression><![CDATA[$F{total_nfce}]]></variableExpression>
+		</variable>
+	</subDataset>
+	<subDataset name="total_entradas" uuid="8b193878-9fdd-49f1-9684-c3da5536a660">
+		<parameter name="dt_inicial" class="java.lang.String"/>
+		<parameter name="dt_final" class="java.lang.String"/>
+		<parameter name="empresas" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[select
+sum(e.valor_total_nota) subtotal
+
+
+from entrada e
+where date(data_hora) between $P{dt_inicial} and $P{dt_final}
+and e.id_empresa like $P{empresas}
+and e.chave_nfe not in("")
+and e.status = 'CC']]>
+		</queryString>
+		<field name="subtotal" class="java.lang.Double"/>
+		<variable name="total_entrada" class="java.lang.Double" calculation="Sum">
+			<variableExpression><![CDATA[$F{subtotal}]]></variableExpression>
+		</variable>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\Arquivos\\Projeto Inativo\\LC Comercios 2\\PI\\rel\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sistema" class="java.lang.String"/>
+	<parameter name="empresa" class="java.lang.String"/>
+	<parameter name="url_logo" class="java.lang.Object"/>
+	<parameter name="url_sub" class="java.lang.String"/>
+	<parameter name="dt_inicial" class="java.lang.String"/>
+	<parameter name="dt_final" class="java.lang.String"/>
+	<parameter name="empresas" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT resultado ,nome_empresa FROM (
+    SELECT 'Existe Registro' AS resultado ,emp.fantasia as nome_empresa
+    FROM entrada e
+    inner join empresa emp on emp.id = e.id_empresa
+    WHERE DATE(e.data_hora) BETWEEN $P{dt_inicial} AND $P{dt_final}
+    AND e.id_empresa like $P{empresas}
+    AND e.chave_nfe IS NOT NULL AND e.chave_nfe <> ''
+    AND e.status = 'CC'
+
+    UNION ALL
+
+    SELECT 'Existe Registro', 0 as nome_empresa FROM nfe n
+
+    WHERE DATE(n.dados_dataemissao) BETWEEN $P{dt_inicial} AND $P{dt_final}
+    AND n.id_empresa like $P{empresas}
+    AND n.situacao = 'Autorizado o uso da NF-e'
+
+    UNION ALL
+
+    SELECT 'Existe Registro',0 as nome_empresa FROM nfce nc
+    WHERE DATE(nc.ide_dhemi) BETWEEN $P{dt_inicial} AND $P{dt_final}
+    AND nc.dados_status like 'Autorizado'
+    AND nc.id_empresa like $P{empresas}
+) AS subquery
+LIMIT 1;]]>
+	</queryString>
+	<field name="resultado" class="java.lang.String"/>
+	<field name="nome_empresa" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="71" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="97d9e057-734b-4268-878f-f4a7f521f45c" x="114" y="42" width="318" height="28"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="13" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RELAÇÃO DE DOCUMENTOS FISCAIS]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="13fa82b3-5e55-4ce6-931f-bfb2307846d6" x="114" y="0" width="318" height="42"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="17" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome_empresa}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="bc72dbe1-17a2-4b27-aa77-7725cbb4e9d1" x="0" y="0" width="114" height="70"/>
+				<imageExpression><![CDATA[$P{url_logo}]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="432" y="8" width="32" height="8"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PERÍODO:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="50897620-7ee4-4604-a5d0-2bcfe1348085" x="432" y="0" width="32" height="8"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EMPRESA:]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="841498e0-2276-456f-8257-0709c95d6826" x="0" y="70" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="464" y="0" width="91" height="8"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{empresas}.equals("%%") ? "TODAS" : $P{empresas}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="5ffb29ea-d317-4b34-8c20-40f78686932f" x="464" y="8" width="91" height="8"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($P{dt_inicial}.substring(8,10)+"/"+$P{dt_inicial}.substring(5,7) + "/" + $P{dt_inicial}.substring(0,4) +" até "+
+
+$P{dt_final}.substring(8,10)+"/"+$P{dt_final}.substring(5,7) + "/" + $P{dt_final}.substring(0,4) )]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="32" splitType="Stretch">
+			<componentElement>
+				<reportElement uuid="d0fca7b6-e5f6-4a2d-b5f0-65d81033a2fa" x="0" y="21" width="555" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="nfe" uuid="81767c62-7390-46c0-8550-bfdd8dc0c5f4">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="555">
+						<textField>
+							<reportElement uuid="bc9ef14e-fff7-4d3d-ab56-2281afdcc5f8" x="0" y="0" width="29" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{cfop}]]></textFieldExpression>
+						</textField>
+						<textField pattern="">
+							<reportElement uuid="efcdd6e4-38e7-44f5-9ebd-65fc3507a715" x="29" y="0" width="54" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{cst}]]></textFieldExpression>
+						</textField>
+						<textField pattern="###0.00">
+							<reportElement uuid="7468b6b3-15ca-4e30-a9de-f93bc2ae5b30" x="171" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{predbcst}]]></textFieldExpression>
+						</textField>
+						<textField pattern="###0.00">
+							<reportElement uuid="343b342b-1fd6-4189-8d1f-cc5b83836e2c" x="219" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{picms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="###0.00">
+							<reportElement uuid="930d58a0-a3e7-4f28-ab22-73afdc0b7131" x="267" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor_base_icms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="###0.00">
+							<reportElement uuid="15fa8030-6fed-40e2-8d13-f40468384e1a" x="315" y="0" width="49" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor_icms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="c495051e-1615-4328-9b27-38dc1d2093dd" x="471" y="0" width="84" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{sub_total}]]></textFieldExpression>
+						</textField>
+						<textField pattern="">
+							<reportElement uuid="3d0a8b85-58e1-4a07-a543-2ad296d75225" x="83" y="0" width="53" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{pis}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="d95f8de6-5926-4754-9a09-2f0963157617" x="364" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor_pis}]]></textFieldExpression>
+						</textField>
+						<textField pattern="">
+							<reportElement uuid="7911c58c-d891-42ff-9e37-94159bc759f5" x="136" y="0" width="35" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{cofins}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="db36a94f-0440-4b9e-b285-c0a5aaa6b1aa" x="412" y="0" width="59" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{valor_cofins}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="267" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[BASE ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="171" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[%RED ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="471" y="11" width="84" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SUBTOTAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="0" y="0" width="99" height="10"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NF-E AUTORIZADAS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="83" y="11" width="53" height="10"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PIS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="364" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR PIS]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="0165395c-3ac5-4f24-b078-b6fad9301463" x="0" y="10" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="136" y="11" width="35" height="10"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[COFINS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="219" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[%ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="0" y="11" width="29" height="10"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CFOP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="315" y="11" width="49" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="29" y="11" width="54" height="10"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CST/CSOSN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="412" y="11" width="59" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR COFINS]]></text>
+			</staticText>
+		</band>
+		<band height="32">
+			<line>
+				<reportElement uuid="0165395c-3ac5-4f24-b078-b6fad9301463" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<componentElement>
+				<reportElement uuid="5b3bf898-7e4f-4863-9633-d80163592f27" x="0" y="21" width="555" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="nfce" uuid="f98dffe6-2d7c-4f8b-9f54-f130c778caef">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="555">
+						<textField>
+							<reportElement uuid="6b10f0f8-01ed-4200-8eb0-3d578725d9a1" x="0" y="0" width="29" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{prod_cfop}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="a8bdd917-c8d9-4862-b88f-4df80a2235c4" x="29" y="0" width="54" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{icms_csosn}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="c6e89f2c-da4a-46f3-adc5-55a6307ed358" x="83" y="0" width="53" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{pis}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="4b687b30-1dd7-4f3f-b149-075367fd7cc4" x="136" y="0" width="35" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{cofins}]]></textFieldExpression>
+						</textField>
+						<textField pattern="###0.00">
+							<reportElement uuid="d27a5e46-605f-4f4c-af6d-173a99e2f648" x="171" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{icms_predbc}]]></textFieldExpression>
+						</textField>
+						<textField pattern="###0.00">
+							<reportElement uuid="5e2b0127-ae92-44dd-941c-e4cf34cf107f" x="219" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{aliquota_icms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="f5f8721e-f79b-4aa0-9738-cbf81d14b091" x="364" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total_pis}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="ef125d97-c84a-4c3f-bc0e-a2b78513f6cb" x="412" y="0" width="59" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total_cofins}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="f8729e8d-0648-4fe1-af87-9da9edeb7f70" x="267" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{icms_vbc}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="68182fff-7325-4157-b6b4-4171f2f8e56d" x="315" y="0" width="49" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total_icms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="ae9bad6a-59c4-4d94-9ed3-3636b0b23c7e" x="471" y="0" width="84" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{subtotal}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="136" y="11" width="35" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[COFINS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="83" y="11" width="53" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PIS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="412" y="11" width="59" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR COFINS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c0ef0bb9-933c-4786-9ab5-c50f363b5f18" x="364" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR PIS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="315" y="11" width="49" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="171" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[%RED ICMS]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="6050aa13-ff85-44d1-935d-25b17562e4ab" x="0" y="10" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="b9ebc59f-49a8-43f8-895a-eca36e7b106b" x="0" y="11" width="29" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CFOP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="267" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[BASE ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c0ef0bb9-933c-4786-9ab5-c50f363b5f18" x="219" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[%ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dcd76e1f-61a1-4347-a4df-9550f2035068" x="29" y="11" width="54" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CST/CSOSN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b9ebc59f-49a8-43f8-895a-eca36e7b106b" x="0" y="0" width="83" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NFC-E AUTORIZADAS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="471" y="11" width="84" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SUBTOTAL]]></text>
+			</staticText>
+		</band>
+		<band height="32">
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="471" y="11" width="84" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SUBTOTAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b9ebc59f-49a8-43f8-895a-eca36e7b106b" x="0" y="11" width="29" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CFOP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="136" y="11" width="35" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[COFINS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="267" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[BASE ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c0ef0bb9-933c-4786-9ab5-c50f363b5f18" x="219" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[%ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="315" y="11" width="49" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR ICMS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c0ef0bb9-933c-4786-9ab5-c50f363b5f18" x="364" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR PIS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="412" y="11" width="59" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VALOR COFINS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="83" y="11" width="53" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PIS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e282f830-c158-4611-88e1-82bb6f7e0ba4" x="171" y="11" width="48" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[%RED ICMS]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="6050aa13-ff85-44d1-935d-25b17562e4ab" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="6050aa13-ff85-44d1-935d-25b17562e4ab" x="0" y="10" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="49a3d5f0-dd31-4b22-88ed-97b9c8e104a7" x="0" y="0" width="127" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ENTRADAS NF-E]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dcd76e1f-61a1-4347-a4df-9550f2035068" x="29" y="11" width="54" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CST/CSOSN]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement uuid="26357683-85d8-4743-ae40-e5ceb6f3d732" x="0" y="21" width="555" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="entradas" uuid="7c505fb0-e209-4722-b9f2-10bb99cf23e4">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="555">
+						<textField>
+							<reportElement uuid="de4be802-577f-40a0-a10e-94b1fe7b2664" x="0" y="0" width="29" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{cfop}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="169bf0a4-e124-45c2-bacf-d054ff99f254" x="29" y="0" width="54" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{cst}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="e8ad2001-7651-40d0-a0bc-27900af47c00" x="83" y="0" width="53" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{pis}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="5ff71f28-1e49-4fd7-9097-23e8139bb6ce" x="364" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total_pis}]]></textFieldExpression>
+						</textField>
+						<textField pattern="">
+							<reportElement uuid="b95c02db-ca36-4545-a7dc-a0470cad9833" x="136" y="0" width="35" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{cofins}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="1b1e2f2b-056a-4fcf-abd5-a29ed1167690" x="412" y="0" width="59" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total_cofins}]]></textFieldExpression>
+						</textField>
+						<textField pattern="###0.00">
+							<reportElement uuid="f6d50cda-67f5-4b8b-9e2e-0a30a06d61c6" x="171" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{redicms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="###0.00">
+							<reportElement uuid="bebe849e-2d28-4501-b95e-94ee7caa5775" x="219" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{aliquota_icms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="bf99f058-a955-4859-b19a-67ad1b4fe53e" x="267" y="0" width="48" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{base_icms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="9796c476-12ee-48b0-98a0-95612c2f779f" x="315" y="0" width="49" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total_icms}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="afabe62b-6dd6-425b-a1fa-19190d371164" x="471" y="0" width="84" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{subtotal}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+		<band height="32">
+			<staticText>
+				<reportElement uuid="dcd76e1f-61a1-4347-a4df-9550f2035068" x="333" y="11" width="54" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NÚMERO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="387" y="11" width="84" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DATA/HORA]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="6050aa13-ff85-44d1-935d-25b17562e4ab" x="0" y="10" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="6050aa13-ff85-44d1-935d-25b17562e4ab" x="0" y="21" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="6050aa13-ff85-44d1-935d-25b17562e4ab" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="83" y="11" width="84" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DATA/HORA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b9ebc59f-49a8-43f8-895a-eca36e7b106b" x="304" y="0" width="251" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NF-E CANCELADAS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b9ebc59f-49a8-43f8-895a-eca36e7b106b" x="0" y="0" width="251" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NFC-E CANCELADAS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="167" y="11" width="84" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SUBTOTAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b9ebc59f-49a8-43f8-895a-eca36e7b106b" x="304" y="11" width="29" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SERIE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c52f3779-7153-4220-9dfe-274a1c9d23f9" x="471" y="11" width="84" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SUBTOTAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dcd76e1f-61a1-4347-a4df-9550f2035068" x="29" y="11" width="54" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NÚMERO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b9ebc59f-49a8-43f8-895a-eca36e7b106b" x="0" y="11" width="29" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SERIE]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement uuid="97edf7ca-4c80-4eea-99bd-4da1df4bc672" x="0" y="22" width="251" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="nfce_canceladas" uuid="b8542f3f-1237-40a8-91ff-be1c9cd50295">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="251">
+						<textField>
+							<reportElement uuid="0a7a8218-e759-4ae9-9a09-a2e00ef1fb19" x="0" y="0" width="29" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{serie_nfce}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="aaaa9682-e755-42d1-be03-264f91c674ca" x="29" y="0" width="54" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{numero_nfce}]]></textFieldExpression>
+						</textField>
+						<textField pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="false">
+							<reportElement uuid="71aa2cd6-6ccf-47ca-9baa-ca9379769bce" x="83" y="0" width="84" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{data_hora}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="9c08dd45-d857-443a-a0c7-69b88b49b0a3" x="167" y="0" width="84" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total_nfce}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<componentElement>
+				<reportElement uuid="af1d0fbd-e070-4d8c-89d1-3b18e06f7d3f" x="304" y="22" width="251" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="nfe_canceladas" uuid="fa128b7f-f089-42b8-84f6-cf4201f4b775">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="251">
+						<textField>
+							<reportElement uuid="4f8b82e5-b6c6-40fb-951b-829e8bc4a66c" x="0" y="0" width="29" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{serie_nfe}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement uuid="92623d8e-3d22-45f5-9055-3f9eb380d05b" x="29" y="0" width="54" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{numero_nfe}]]></textFieldExpression>
+						</textField>
+						<textField pattern="dd/MM/yyyy HH.mm.ss">
+							<reportElement uuid="252188a3-5376-44bf-a9f6-697f55d7fe00" x="83" y="0" width="84" height="10"/>
+							<textElement>
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{datahora_nfe}]]></textFieldExpression>
+						</textField>
+						<textField pattern="#,##0.00">
+							<reportElement uuid="ec0dcd9e-03fb-43df-8893-386b9a5498dc" x="167" y="0" width="84" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{total_nfe}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+	</detail>
+	<columnFooter>
+		<band/>
+	</columnFooter>
+	<pageFooter>
+		<band height="11" splitType="Stretch">
+			<textField evaluationTime="Report">
+				<reportElement uuid="3e5b6f82-82ce-4eb1-aee1-0d8c8d7802c9" x="286" y="1" width="40" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2c2887d7-d60e-4ed5-832d-61f67bbbce32" x="0" y="1" width="167" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{sistema}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a982d751-f070-48ff-8ff2-5ac87c24fc70" x="206" y="1" width="80" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="7536ec7e-d158-4c28-a7bc-6aef73fea771" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="5f5c92fb-e3e5-408e-8a9a-7502001ede29" x="418" y="1" width="45" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<text><![CDATA[Impresso:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy HH:mm:ss">
+				<reportElement uuid="aae389ea-031d-419e-ba91-49900edee740" x="463" y="1" width="92" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<lastPageFooter>
+		<band height="42">
+			<line>
+				<reportElement uuid="4ba70a19-1a66-4157-b240-2aa7e991f631" x="0" y="31" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="5f5c92fb-e3e5-408e-8a9a-7502001ede29" x="418" y="32" width="45" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<text><![CDATA[Impresso:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy HH:mm:ss">
+				<reportElement uuid="aae389ea-031d-419e-ba91-49900edee740" x="463" y="32" width="92" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="7536ec7e-d158-4c28-a7bc-6aef73fea771" x="0" y="31" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<textField evaluationTime="Report">
+				<reportElement uuid="3e5b6f82-82ce-4eb1-aee1-0d8c8d7802c9" x="286" y="32" width="40" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2c2887d7-d60e-4ed5-832d-61f67bbbce32" x="0" y="32" width="162" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{sistema}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a982d751-f070-48ff-8ff2-5ac87c24fc70" x="206" y="32" width="80" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement uuid="98ad6b05-d7af-4527-8599-07d7927a402b" x="471" y="21" width="84" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_nfe_cancelada" uuid="47c35eb8-bde4-4d91-83e7-b3d0ebf87e17">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="84">
+						<textField pattern="#,##0.00" isBlankWhenNull="true">
+							<reportElement uuid="a3929894-a82c-4592-9dc7-f9a1779b9ac5" x="0" y="0" width="84" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{total_nfe_canceladas} == null ? 0 : $V{total_nfe_canceladas}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<componentElement>
+				<reportElement uuid="afa72158-1380-433b-9eab-d59f0de01f46" x="471" y="1" width="84" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_entradas" uuid="774afb19-4170-4ffd-a0c6-75a688dcbae4">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="84">
+						<textField pattern="#,##0.00" isBlankWhenNull="true">
+							<reportElement uuid="ddfecb95-da60-44a6-825d-c2c42f3ed52a" x="0" y="0" width="84" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{total_entrada} == null ? 0 : $V{total_entrada}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<line>
+				<reportElement uuid="4ba70a19-1a66-4157-b240-2aa7e991f631" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="5683c3f7-cee0-4490-b42c-bdd1ea211b42" x="369" y="11" width="102" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL NFC-E CANCELADAS:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="59302971-6f8b-4992-8a2a-430d025f4a49" x="369" y="1" width="102" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL ENTRADAS:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ee006dc5-0265-4635-9119-0e8b4297419c" x="369" y="21" width="102" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL NF-E CANCELADAS:]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement uuid="b6f4c94c-0eaf-4f21-a10a-f99a7640f83d" x="284" y="11" width="83" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_nfce" uuid="83bf2e63-238f-4566-ac42-7266a454efa8">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="83">
+						<textField pattern="#,##0.00" isBlankWhenNull="true">
+							<reportElement uuid="bd7515b3-d781-4364-a938-2809d6f0636e" x="0" y="0" width="83" height="10"/>
+							<box rightPadding="2"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{total_nfce} == null ? 0 : $V{total_nfce}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement uuid="3aa79d37-fe39-4333-b1de-c16a0a1cdfa6" x="224" y="1" width="60" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL NF-E:]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement uuid="1b792a99-f36c-45d8-b523-1e2011c8f1a7" x="471" y="11" width="84" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_nfce_cancelada" uuid="a8e03573-c81a-459e-ac6d-45d8dbae3ee4">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="84">
+						<textField pattern="#,##0.00" isBlankWhenNull="true">
+							<reportElement uuid="8b9fd046-7198-43fb-939b-45df64c0ab07" x="0" y="0" width="84" height="10"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{total_nfce_canceladas} == null ? 0 : $V{total_nfce_canceladas}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement uuid="438af21f-0084-44d5-8f2e-cba28d091abb" x="224" y="11" width="60" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL NFC-E:]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="7536ec7e-d158-4c28-a7bc-6aef73fea771" x="0" y="0" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<componentElement>
+				<reportElement uuid="4d96ef10-c3e8-42da-84d5-0d1d0c9c05fe" x="284" y="1" width="83" height="10"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="total_nfe" uuid="920324ae-f641-48b8-a68a-420229ef8af6">
+						<datasetParameter name="dt_inicial">
+							<datasetParameterExpression><![CDATA[$P{dt_inicial}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="dt_final">
+							<datasetParameterExpression><![CDATA[$P{dt_final}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="empresas">
+							<datasetParameterExpression><![CDATA[$P{empresas}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="10" width="83">
+						<textField pattern="#,##0.00" isBlankWhenNull="true">
+							<reportElement uuid="9d477934-250b-4946-a8ae-7d77389a39ec" x="0" y="0" width="83" height="10"/>
+							<box rightPadding="2"/>
+							<textElement textAlignment="Right">
+								<font fontName="Monospaced" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{total_nfe} == null ? 0 : $V{total_nfe}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+	</lastPageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

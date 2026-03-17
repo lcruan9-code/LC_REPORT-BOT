@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="OS_COMPROVANTE_OBJETO" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e68c9efc-0c3e-4f65-8501-8bb560c3a985">
+	<property name="ireport.zoom" value="1.948717100000005"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="style1" forecolor="#333333" backcolor="#333333"/>
+	<parameter name="os" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="campo_1" class="java.lang.String"/>
+	<parameter name="campo_2" class="java.lang.String"/>
+	<parameter name="campo_3" class="java.lang.String"/>
+	<parameter name="campo_4" class="java.lang.String"/>
+	<parameter name="campo_5" class="java.lang.String"/>
+	<parameter name="campo_6" class="java.lang.String"/>
+	<parameter name="campo_7" class="java.lang.String"/>
+	<parameter name="campo_8" class="java.lang.String"/>
+	<parameter name="campo_9" class="java.lang.String"/>
+	<parameter name="campo_10" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select
+
+ob.campo1,
+ob.campo2,
+ob.campo3,
+ob.campo4,
+ob.campo5,
+ob.campo6,
+ob.campo7,
+ob.campo8,
+ob.campo9,
+ob.campo10
+
+from osobjeto ob
+
+inner join os o on ob.id_os = o.id
+
+where o.id = $P{os}]]>
+	</queryString>
+	<field name="campo1" class="java.lang.String"/>
+	<field name="campo2" class="java.lang.String"/>
+	<field name="campo3" class="java.lang.String"/>
+	<field name="campo4" class="java.lang.String"/>
+	<field name="campo5" class="java.lang.String"/>
+	<field name="campo6" class="java.lang.String"/>
+	<field name="campo7" class="java.lang.String"/>
+	<field name="campo8" class="java.lang.String"/>
+	<field name="campo9" class="java.lang.String"/>
+	<field name="campo10" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="42" splitType="Stretch">
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="b8ff1f5e-41f1-458c-9240-5f4c1618a7dd" x="186" y="0" width="182" height="10"/>
+				<textElement markup="none">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{campo_2}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="13a8e795-2942-4e62-a364-21ec2b6fcb19" x="0" y="21" width="182" height="10"/>
+				<textElement markup="none">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{campo_4}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="f25286fa-bc7e-42e3-99f8-42eaed4e2508" x="186" y="21" width="182" height="10"/>
+				<textElement markup="none">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{campo_5}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="20e5ea25-d901-4757-aa19-6c6f63bcb1ab" x="0" y="31" width="182" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{campo4}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="2d793ec0-a5d6-42df-88fe-e51eca9b006f" x="373" y="31" width="182" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{campo6}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="3bfccda2-c692-4546-80b9-734f6ff09ec7" x="373" y="21" width="182" height="10"/>
+				<textElement markup="none">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{campo_6}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="62f48d95-cd3c-443a-a248-326e3175a88c" x="186" y="31" width="182" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{campo5}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="c2ce271a-17a9-403c-9492-12e6876bc670" x="373" y="0" width="182" height="10"/>
+				<textElement markup="none">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{campo_3}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="cace96c7-48b4-412e-8458-087188cad753" x="373" y="11" width="182" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{campo3}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="6a544c98-8481-4163-8433-39ebb233fc85" x="186" y="11" width="182" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{campo2}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="3a2773ef-e517-4238-9718-48bf3d9b56a4" x="0" y="11" width="182" height="10"/>
+				<textElement>
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{campo1}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="ae87fb45-fe21-4ac6-b0b8-4984da124ebf" x="0" y="0" width="182" height="10"/>
+				<textElement markup="none">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{campo_1}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>
